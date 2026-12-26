@@ -3,10 +3,11 @@ const STORAGE_KEY = 'dnd_grimoire_character_v1';
 let state = {
   edition: '5.5e',
   name: 'Eroe Senza Nome',
-  level: 6,
+  level: 1,
   raceId: 'human',
   customRace: null,
   classId: 'cleric',
+  subclass: '',
   playstyleId: 'healer',
   presetId: 'balanced',
   baseStats: { STR: 10, DEX: 12, CON: 14, INT: 10, WIS: 15, CHA: 10 },
@@ -160,6 +161,13 @@ function populatePlaystyles() {
   if (!cls.playstyles[state.playstyleId]) state.playstyleId = entries[0][0];
   sel.value = state.playstyleId;
   document.getElementById('playstyleDesc').textContent = getPlaystyle().desc;
+  const subSel = document.getElementById('subclassSelect');
+  if (subSel) {
+  subSel.innerHTML = cls.subclasses.map(sc => `<option value="${sc}">${sc}</option>`).join('');
+  if (!cls.subclasses.includes(state.subclass)) state.subclass = cls.subclasses[0];
+  subSel.value = state.subclass;
+  subSel.disabled = state.level < 3;
+  }
 }
 
 function renderPresets() {
@@ -251,7 +259,7 @@ function renderSheet() {
 
   document.getElementById('sheetCharTitle').textContent = state.name || 'Eroe Senza Nome';
   document.getElementById('sheetCharMeta').textContent =
-    `${race.name} • ${cls.name} (${getPlaystyle().label}) • Livello ${state.level} • ${ed.name}`;
+  `${race.name} • ${cls.name}${state.level >= 3 && state.subclass ? ' — ' + state.subclass : ''} • Livello ${state.level} • ${ed.name}`;
 
   // Stima CA intelligente in base alla classe
   const dexMod = calcMod(final.DEX);
@@ -598,6 +606,13 @@ function bindEvents() {
   document.getElementById('infoModal').addEventListener('click', e => {
     if (e.target.id === 'infoModal') e.target.classList.add('hidden');
   });
+  document.getElementById('subclassSelect')?.addEventListener('change', e => {
+  state.subclass = e.target.value;
+  saveAndRender();
+});
+document.getElementById('btnPrintPdf')?.addEventListener('click', () => {
+  window.print();
+});
 }
 
 function syncInputsFromState() {
