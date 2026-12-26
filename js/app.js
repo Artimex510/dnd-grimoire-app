@@ -619,6 +619,7 @@ function syncInputsFromState() {
   document.getElementById('editionSelect').value = state.edition;
   document.getElementById('charName').value = state.name;
   document.getElementById('charLevel').value = state.level;
+  document.getElementById('charLevel').value = state.level;
 }
 
 // --- AVVIO ---
