@@ -459,6 +459,7 @@ input:focus, select:focus, textarea:focus {
 html, body {
   overflow-x: hidden;
   width: 100%;
+  overscroll-behavior-y: none;
 }
 
 body {
