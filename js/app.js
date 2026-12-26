@@ -1,0 +1,614 @@
+const STORAGE_KEY = 'dnd_grimoire_character_v1';
+
+let state = {
+  edition: '5.5e',
+  name: 'Eroe Senza Nome',
+  level: 6,
+  raceId: 'human',
+  customRace: null,
+  classId: 'cleric',
+  playstyleId: 'healer',
+  presetId: 'balanced',
+  baseStats: { STR: 10, DEX: 12, CON: 14, INT: 10, WIS: 15, CHA: 10 },
+  currentHp: null,
+  usedSlots: {},
+  conditions: [],
+  concentration: false,
+  inspiration: false,
+  notes: ''
+};
+
+// --- UTILITY MATEMATICHE ---
+const calcMod = score => Math.floor((score - 10) / 2);
+const fmtSign = n => (n >= 0 ? `+${n}` : `${n}`);
+
+function getEdition() { return EDITIONS[state.edition]; }
+function getRace() {
+  if (state.raceId === 'custom' && state.customRace) return state.customRace;
+  return RACES.find(r => r.id === state.raceId) || RACES[0];
+}
+function getClass() { return CLASSES[state.classId]; }
+function getPlaystyle() {
+  const cls = getClass();
+  return cls.playstyles[state.playstyleId] || Object.values(cls.playstyles)[0];
+}
+
+function getAsiCount() {
+  return getEdition().asiLevels.filter(lvl => state.level >= lvl).length;
+}
+
+// Distribuisce automaticamente i punti ASI sulle statistiche prioritarie dello stile
+function getAsiBonuses() {
+  const bonuses = { STR:0, DEX:0, CON:0, INT:0, WIS:0, CHA:0 };
+  let points = getAsiCount() * 2;
+  const race = getRace();
+  const priority = getPlaystyle().priority;
+
+  for (const stat of priority) {
+    while (points > 0 && (state.baseStats[stat] + (race.bonuses[stat] || 0) + bonuses[stat]) < 20) {
+      bonuses[stat]++;
+      points--;
+    }
+  }
+  return bonuses;
+}
+
+function getFinalStats() {
+  const race = getRace();
+  const asi = getAsiBonuses();
+  const final = {};
+  STATS.forEach(s => {
+    final[s.key] = state.baseStats[s.key] + (race.bonuses[s.key] || 0) + (asi[s.key] || 0);
+  });
+  return { final, raceBonuses: race.bonuses, asiBonuses: asi };
+}
+
+function getPointsSpent() {
+  const costs = getEdition().pointBuyCost;
+  return STATS.reduce((sum, s) => sum + (costs[state.baseStats[s.key]] ?? 0), 0);
+}
+
+function calcMaxHP(finalStats) {
+  const cls = getClass();
+  const conMod = calcMod(finalStats.CON);
+  const avgGain = Math.floor(cls.hitDie / 2) + 1;
+  const dwarfBonus = getRace().id === 'dwarf' ? state.level : 0;
+  return Math.max(1, (cls.hitDie + conMod) + ((state.level - 1) * (avgGain + conMod)) + dwarfBonus);
+}
+
+function getSpellSlots() {
+  const cls = getClass();
+  if (cls.casterType === 'none') return [];
+  if (cls.casterType === 'pact') {
+    const count = state.level === 1 ? 1 : state.level < 11 ? 2 : state.level < 17 ? 3 : 4;
+    const slotLvl = Math.min(5, Math.ceil(state.level / 2));
+    return [{ level: slotLvl, total: count, pact: true }];
+  }
+  const effectiveLvl = cls.casterType === 'full' ? state.level : Math.ceil(state.level / 2);
+  if (cls.casterType === 'half' && state.level < 2) return [];
+  const arr = FULL_CASTER_SLOTS[Math.min(20, Math.max(1, effectiveLvl))] || [];
+  return arr.map((total, idx) => ({ level: idx + 1, total, pact: false }));
+}
+
+// --- GENERATORE 3 PRESET TATTICI ---
+function buildPresets() {
+  const ed = getEdition();
+  const p = getPlaystyle().priority; // array ordinato da più importante a meno importante
+  const is22 = ed.pointBuyBudget <= 22;
+
+  const layouts = {
+    aggressive: {
+      id: 'aggressive',
+      title: '🔥 Aggressiva (Min-Max)',
+      tag: 'Massimo Impatto',
+      arrays: is22 ? [15, 14, 12, 10, 8, 8] : [15, 15, 14, 8, 8, 8],
+      reason: `Spinge al massimo ${p[0]} e ${p[1]} per avere i danni o la CD incantesimi più alti possibili, sacrificando ${p[4]} e ${p[5]}.`
+    },
+    balanced: {
+      id: 'balanced',
+      title: '⚖️ Equilibrata (Consigliata)',
+      tag: 'Zero Debolezze',
+      arrays: is22 ? [15, 13, 12, 10, 10, 8] : [15, 14, 13, 12, 10, 8],
+      reason: `Ottimo picco su ${p[0]} mantenendo solidi ${p[1]}, ${p[2]} e un buon cuscinetto per i Tiri Salvezza secondari.`
+    },
+    defensive: {
+      id: 'defensive',
+      title: '🛡️ Contenitiva (Sopravvivenza)',
+      tag: 'Alta Resistenza',
+      arrays: is22 ? [14, 14, 13, 10, 10, 8] : [14, 14, 14, 12, 10, 8],
+      reason: `Prioritizza Costituzione e Destrezza insieme a ${p[0]} per massimizzare Punti Ferita, Classe Armatura e Concentrazione.`
+    }
+  };
+
+  const result = {};
+  Object.values(layouts).forEach(l => {
+    const map = {};
+    const order = l.id === 'defensive'
+      ? [p[0], 'CON', 'DEX', ...p.filter(k => ![p[0], 'CON', 'DEX'].includes(k))]
+      : p;
+    order.forEach((statKey, idx) => { map[statKey] = l.arrays[idx]; });
+    result[l.id] = { ...l, stats: map };
+  });
+  return result;
+}
+
+// --- RENDERING UI ---
+function populateStaticSelects() {
+  const raceSel = document.getElementById('raceSelect');
+  raceSel.innerHTML = RACES.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+  if (state.customRace) {
+    raceSel.innerHTML += `<option value="custom">✨ ${state.customRace.name} (Custom)</option>`;
+  }
+  raceSel.value = state.raceId;
+
+  const classSel = document.getElementById('classSelect');
+  classSel.innerHTML = Object.entries(CLASSES).map(([id, c]) => `<option value="${id}">${c.name}</option>`).join('');
+  classSel.value = state.classId;
+
+  document.querySelectorAll('.stat-select').forEach(sel => {
+    sel.innerHTML = STATS.map(s => `<option value="${s.key}">${s.label} (${s.short})</option>`).join('');
+  });
+  document.getElementById('customRaceBonus1').value = 'STR';
+  document.getElementById('customRaceBonus2').value = 'CON';
+}
+
+function populatePlaystyles() {
+  const cls = getClass();
+  const sel = document.getElementById('playstyleSelect');
+  const entries = Object.entries(cls.playstyles);
+  sel.innerHTML = entries.map(([id, ps]) => `<option value="${id}">${ps.label}</option>`).join('');
+  if (!cls.playstyles[state.playstyleId]) state.playstyleId = entries[0][0];
+  sel.value = state.playstyleId;
+  document.getElementById('playstyleDesc').textContent = getPlaystyle().desc;
+}
+
+function renderPresets() {
+  const presets = buildPresets();
+  const container = document.getElementById('presetCardsContainer');
+  container.innerHTML = Object.values(presets).map(pr => `
+    <div class="preset-card ${state.presetId === pr.id ? 'selected' : ''}" data-preset="${pr.id}">
+      <div class="preset-top">
+        <strong>${pr.title}</strong>
+        <span class="preset-tag">${pr.tag}</span>
+      </div>
+      <p class="muted">${pr.reason}</p>
+    </div>
+  `).join('');
+
+  container.querySelectorAll('.preset-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const id = card.dataset.preset;
+      state.presetId = id;
+      state.baseStats = { ...presets[id].stats };
+      state.currentHp = null;
+      saveAndRender();
+    });
+  });
+
+  const activePreset = presets[state.presetId];
+  document.getElementById('buildExplanationBox').innerHTML = activePreset
+    ? `<strong>💡 Analisi del Sistema (${activePreset.title}):</strong> ${activePreset.reason} Al livello ${state.level} ricevi <strong>+${getAsiCount() * 2} punti ASI</strong> applicati automaticamente alle tue caratteristiche chiave.`
+    : `<strong>💡 Configurazione Manuale:</strong> Hai personalizzato i punteggi liberamente.`;
+}
+
+function renderStatsEditor() {
+  const ed = getEdition();
+  const spent = getPointsSpent();
+  const remaining = ed.pointBuyBudget - spent;
+  const { final, raceBonuses, asiBonuses } = getFinalStats();
+
+  document.getElementById('pointBuyBudgetLabel').textContent = ed.pointBuyBudget;
+  const remPill = document.getElementById('pointsRemainingPill');
+  remPill.textContent = `Rimasti: ${remaining} / ${ed.pointBuyBudget}`;
+  remPill.style.borderColor = remaining < 0 ? '#ff6b6b' : 'var(--border)';
+
+  document.getElementById('asiBonusPill').textContent = `ASI Livello ${state.level}: +${getAsiCount() * 2}`;
+  document.getElementById('levelSummaryHint').textContent =
+    `${ed.profLabel}: +${ed.profByLevel(state.level)} • ASI ottenuti: ${getAsiCount()} • ${ed.note}`;
+
+  const grid = document.getElementById('statsEditorGrid');
+  grid.innerHTML = STATS.map(s => {
+    const base = state.baseStats[s.key];
+    const rBon = raceBonuses[s.key] || 0;
+    const aBon = asiBonuses[s.key] || 0;
+    const tot = final[s.key];
+    return `
+      <div class="stat-box">
+        <h4>${s.short}</h4>
+        <div class="stat-final">${tot}</div>
+        <span class="stat-mod">${fmtSign(calcMod(tot))}</span>
+        <div class="stat-controls">
+          <button class="btn-mini" data-stat="${s.key}" data-delta="-1">-</button>
+          <span>${base}</span>
+          <button class="btn-mini" data-stat="${s.key}" data-delta="1">+</button>
+        </div>
+        <div class="stat-breakdown">Base ${base}${rBon ? ` +${rBon}R` : ''}${aBon ? ` +${aBon}L` : ''}</div>
+      </div>
+    `;
+  }).join('');
+
+  grid.querySelectorAll('.btn-mini').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.stat;
+      const d = Number(btn.dataset.delta);
+      const next = state.baseStats[k] + d;
+      if (next < 8 || next > 15) return;
+      state.baseStats[k] = next;
+      state.presetId = 'custom';
+      saveAndRender();
+    });
+  });
+}
+
+function renderSheet() {
+  const ed = getEdition();
+  const cls = getClass();
+  const race = getRace();
+  const { final } = getFinalStats();
+  const prof = ed.profByLevel(state.level);
+  const maxHp = calcMaxHP(final);
+  if (state.currentHp === null || state.currentHp > maxHp) state.currentHp = maxHp;
+
+  document.getElementById('sheetCharTitle').textContent = state.name || 'Eroe Senza Nome';
+  document.getElementById('sheetCharMeta').textContent =
+    `${race.name} • ${cls.name} (${getPlaystyle().label}) • Livello ${state.level} • ${ed.name}`;
+
+  // Stima CA intelligente in base alla classe
+  const dexMod = calcMod(final.DEX);
+  let ac = 10 + dexMod, acDesc = '10 + DES';
+  if (['fighter', 'paladin'].includes(state.classId)) { ac = 18; acDesc = 'Armatura Pesante (18)'; }
+  else if (state.classId === 'cleric') { ac = 15 + Math.min(2, dexMod) + 2; acDesc = 'Media + DES(max 2) + Scudo'; }
+  else if (state.classId === 'barbarian') { ac = 10 + dexMod + calcMod(final.CON); acDesc = 'Difesa Senza Armatura'; }
+  else if (state.classId === 'wizard') { ac = 13 + dexMod; acDesc = 'Armatura Magica (13 + DES)'; }
+  else { ac = 12 + dexMod; acDesc = 'Cuoio Borchiato (12 + DES)'; }
+
+  document.getElementById('kpiAC').textContent = ac;
+  document.getElementById('kpiACFormula').textContent = acDesc;
+  document.getElementById('kpiHP').textContent = `${state.currentHp} / ${maxHp}`;
+  document.getElementById('kpiHitDie').textContent = `Dado Vita: ${state.level}d${cls.hitDie}`;
+  document.getElementById('kpiProfLabel').textContent = ed.profLabel;
+  document.getElementById('kpiProf').textContent = `+${prof}`;
+  document.getElementById('kpiInit').textContent = `Iniziativa: ${fmtSign(dexMod)}`;
+
+  if (cls.spellStat) {
+    const sMod = calcMod(final[cls.spellStat]);
+    document.getElementById('kpiSpellDC').textContent = `CD ${8 + prof + sMod}`;
+    document.getElementById('kpiSpellAtk').textContent = `Attacco Magico: ${fmtSign(prof + sMod)} (${cls.spellStat})`;
+  } else {
+    document.getElementById('kpiSpellDC').textContent = 'Marziale';
+    document.getElementById('kpiSpellAtk').textContent = `Attacco Arma: ${fmtSign(prof + Math.max(calcMod(final.STR), dexMod))}`;
+  }
+
+  // Tiri Salvezza adattati all'edizione
+  const summaryEl = document.getElementById('sheetStatsSummary');
+  if (ed.savesMode === 'three') {
+    document.getElementById('savesSectionTitle').textContent = 'Tiri Salvezza (3.5e)';
+    const fort = Math.floor(state.level / 2) + 2 + calcMod(final.CON);
+    const ref = Math.floor(state.level / 3) + calcMod(final.DEX);
+    const will = Math.floor(state.level / 2) + 2 + calcMod(final.WIS);
+    summaryEl.innerHTML = `
+      <div class="sheet-stat-row"><strong>Tempra (COS)</strong><span>${fmtSign(fort)}</span></div>
+      <div class="sheet-stat-row"><strong>Riflessi (DES)</strong><span>${fmtSign(ref)}</span></div>
+      <div class="sheet-stat-row"><strong>Volontà (SAG)</strong><span>${fmtSign(will)}</span></div>`;
+  } else {
+    document.getElementById('savesSectionTitle').textContent = ed.savesMode === 'defenses' ? 'Caratteristiche & Difese (4e)' : 'Caratteristiche & Tiri Salvezza';
+    summaryEl.innerHTML = STATS.map(s => {
+      const mod = calcMod(final[s.key]);
+      const isProf = cls.saves.includes(s.key);
+      const saveVal = mod + (isProf ? prof : 0);
+      return `
+        <div class="sheet-stat-row">
+          <span><strong>${s.label}</strong> (${final[s.key]})</span>
+          <span>Mod: <strong>${fmtSign(mod)}</strong> • TS: <strong>${fmtSign(saveVal)}</strong> ${isProf ? '★' : ''}</span>
+        </div>`;
+    }).join('');
+  }
+
+  document.getElementById('sheetSpeed').textContent = `${race.speed}m`;
+  document.getElementById('sheetTraitsDisplay').textContent = `Tratti ${race.name}: ${race.traits}`;
+  document.getElementById('chkConcentration').checked = state.concentration;
+  document.getElementById('chkInspiration').checked = state.inspiration;
+  document.getElementById('charNotes').value = state.notes;
+
+  // Condizioni
+  const condWrap = document.getElementById('conditionsWrap');
+  condWrap.innerHTML = CONDITIONS.map(c => `
+    <button class="cond-chip ${state.conditions.includes(c.id) ? 'active' : ''}" data-cond="${c.id}" title="${c.tip}">
+      ${c.name}
+    </button>
+  `).join('');
+  condWrap.querySelectorAll('.cond-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.cond;
+      state.conditions = state.conditions.includes(id)
+        ? state.conditions.filter(x => x !== id)
+        : [...state.conditions, id];
+      saveAndRender();
+    });
+  });
+}
+
+function renderSpellsAndGear() {
+  const slots = getSpellSlots();
+  const slotsEl = document.getElementById('spellSlotsContainer');
+
+  if (!slots.length) {
+    slotsEl.innerHTML = `<p class="muted">Questa classe a livello ${state.level} non utilizza slot incantesimo.</p>`;
+  } else {
+    slotsEl.innerHTML = slots.map(sl => {
+      const used = state.usedSlots[sl.level] || 0;
+      const orbs = Array.from({ length: sl.total }, (_, i) =>
+        `<span class="orb ${i < used ? 'used' : ''}" data-slvl="${sl.level}" data-idx="${i}"></span>`
+      ).join('');
+      return `
+        <div class="slot-row">
+          <strong>${sl.pact ? `Slot Patto (Liv. ${sl.level})` : `Livello ${sl.level}°`}</strong>
+          <div class="slot-orbs">${orbs}</div>
+        </div>`;
+    }).join('');
+
+    slotsEl.querySelectorAll('.orb').forEach(orb => {
+      orb.addEventListener('click', () => {
+        const lvl = Number(orb.dataset.slvl);
+        const idx = Number(orb.dataset.idx);
+        const curr = state.usedSlots[lvl] || 0;
+        state.usedSlots[lvl] = idx < curr ? idx : idx + 1;
+        saveAndRender();
+      });
+    });
+  }
+
+  const ps = getPlaystyle();
+  document.getElementById('recommendedGearContainer').innerHTML =
+    `<ul class="compact-list">${ps.gear.map(g => `<li>${g}</li>`).join('')}</ul>`;
+
+  const maxSpellLvl = slots.length ? Math.max(...slots.map(s => s.level)) : 0;
+  document.getElementById('recommendedSpellsContainer').innerHTML = ps.spells.map(sp => {
+    const locked = sp.lvl > maxSpellLvl && sp.lvl > 0;
+    return `
+      <div class="spell-card" style="opacity:${locked ? 0.55 : 1}">
+        <div class="spell-meta">${sp.lvl === 0 ? 'Trucchetto / Abilità' : `Incantesimo Liv. ${sp.lvl}`} ${locked ? '(Sbloccato a livello più alto)' : '✓ Disponibile'}</div>
+        <h4>${sp.name}</h4>
+        <p class="muted">${sp.why}</p>
+      </div>`;
+  }).join('');
+}
+
+// --- CALCOLATORE VERIFICA TIRO ---
+function computeRoll() {
+  const d20 = Number(document.getElementById('calcD20').value) || 1;
+  const statKey = document.getElementById('calcStat').value;
+  const profMult = Number(document.getElementById('calcProfMode').value);
+  const misc = Number(document.getElementById('calcMiscBonus').value) || 0;
+  const dc = Number(document.getElementById('calcDC').value);
+
+  const { final } = getFinalStats();
+  const statMod = calcMod(final[statKey]);
+  const prof = Math.floor(getEdition().profByLevel(state.level) * profMult);
+  const total = d20 + statMod + prof + misc;
+
+  let special = '';
+  if (d20 === 20) special = '<p class="verdict-pass">🌟 20 NATURALE! Successo Critico sugli attacchi.</p>';
+  else if (d20 === 1) special = '<p class="verdict-fail">💀 1 NATURALE! Fallimento automatico sugli attacchi.</p>';
+
+  let verdict = '';
+  if (dc > 0) {
+    verdict = total >= dc
+      ? `<p class="verdict-pass">✅ SUPERATO (Totale ${total} ≥ CD/CA ${dc})</p>`
+      : `<p class="verdict-fail">❌ FALLITO (Totale ${total} < CD/CA ${dc})</p>`;
+  }
+
+  document.getElementById('calcOutput').innerHTML = `
+    <div class="big-total">${total}</div>
+    <div class="calc-formula">d20 (${d20}) ${fmtSign(statMod)} [${statKey}] ${prof ? fmtSign(prof) + ' [Comp]' : ''} ${misc ? fmtSign(misc) + ' [Extra]' : ''} = ${total}</div>
+    ${special}
+    ${verdict}
+  `;
+}
+
+// --- SALVATAGGIO & JSON ---
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function loadState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try { state = { ...state, ...JSON.parse(raw) }; } catch {}
+  }
+}
+
+function saveAndRender() {
+  saveState();
+  populatePlaystyles();
+  renderPresets();
+  renderStatsEditor();
+  renderSheet();
+  renderSpellsAndGear();
+}
+
+// --- EVENTI ---
+function bindEvents() {
+  // Navigazione Tab
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+    });
+  });
+
+  document.getElementById('editionSelect').addEventListener('change', e => {
+    state.edition = e.target.value;
+    const presets = buildPresets();
+    state.baseStats = { ...presets.balanced.stats };
+    state.presetId = 'balanced';
+    saveAndRender();
+  });
+
+  document.getElementById('charName').addEventListener('input', e => {
+    state.name = e.target.value;
+    saveState();
+    renderSheet();
+  });
+
+  document.getElementById('charLevel').addEventListener('change', e => {
+    state.level = Math.min(20, Math.max(1, Number(e.target.value) || 1));
+    e.target.value = state.level;
+    state.currentHp = null;
+    saveAndRender();
+  });
+
+  document.getElementById('raceSelect').addEventListener('change', e => {
+    state.raceId = e.target.value;
+    state.currentHp = null;
+    saveAndRender();
+  });
+
+  document.getElementById('classSelect').addEventListener('change', e => {
+    state.classId = e.target.value;
+    state.playstyleId = Object.keys(CLASSES[state.classId].playstyles)[0];
+    const presets = buildPresets();
+    state.baseStats = { ...presets.balanced.stats };
+    state.presetId = 'balanced';
+    state.currentHp = null;
+    state.usedSlots = {};
+    saveAndRender();
+  });
+
+  document.getElementById('playstyleSelect').addEventListener('change', e => {
+    state.playstyleId = e.target.value;
+    const presets = buildPresets();
+    state.baseStats = { ...presets.balanced.stats };
+    state.presetId = 'balanced';
+    saveAndRender();
+  });
+
+  // Razza Personalizzata
+  document.getElementById('btnToggleCustomRace').addEventListener('click', () => {
+    document.getElementById('customRacePanel').classList.toggle('hidden');
+  });
+
+  document.getElementById('btnSaveCustomRace').addEventListener('click', () => {
+    const name = document.getElementById('customRaceName').value.trim() || 'Razza Personalizzata';
+    const b1 = document.getElementById('customRaceBonus1').value;
+    const b2 = document.getElementById('customRaceBonus2').value;
+    const bonuses = {};
+    bonuses[b1] = (bonuses[b1] || 0) + 2;
+    bonuses[b2] = (bonuses[b2] || 0) + 1;
+
+    state.customRace = {
+      id: 'custom',
+      name,
+      speed: Number(document.getElementById('customRaceSpeed').value) || 9,
+      bonuses,
+      traits: document.getElementById('customRaceTraits').value.trim() || 'Tratti personalizzati.'
+    };
+    state.raceId = 'custom';
+    populateStaticSelects();
+    document.getElementById('customRacePanel').classList.add('hidden');
+    saveAndRender();
+  });
+
+  // HP & Riposi
+  document.getElementById('btnHpMinus').addEventListener('click', () => {
+    state.currentHp = Math.max(0, (state.currentHp ?? 0) - 1);
+    saveAndRender();
+  });
+  document.getElementById('btnHpPlus').addEventListener('click', () => {
+    const maxHp = calcMaxHP(getFinalStats().final);
+    state.currentHp = Math.min(maxHp, (state.currentHp ?? 0) + 1);
+    saveAndRender();
+  });
+  document.getElementById('btnShortRest').addEventListener('click', () => {
+    if (getClass().casterType === 'pact') state.usedSlots = {};
+    const maxHp = calcMaxHP(getFinalStats().final);
+    state.currentHp = Math.min(maxHp, state.currentHp + Math.ceil(getClass().hitDie / 2));
+    saveAndRender();
+  });
+  document.getElementById('btnLongRest').addEventListener('click', () => {
+    state.currentHp = calcMaxHP(getFinalStats().final);
+    state.usedSlots = {};
+    state.conditions = [];
+    saveAndRender();
+  });
+
+  document.getElementById('chkConcentration').addEventListener('change', e => {
+    state.concentration = e.target.checked; saveState();
+  });
+  document.getElementById('chkInspiration').addEventListener('change', e => {
+    state.inspiration = e.target.checked; saveState();
+  });
+  document.getElementById('charNotes').addEventListener('input', e => {
+    state.notes = e.target.value; saveState();
+  });
+
+  // Calcolatore
+  document.getElementById('btnRollD20').addEventListener('click', () => {
+    document.getElementById('calcD20').value = Math.floor(Math.random() * 20) + 1;
+    computeRoll();
+  });
+  document.getElementById('btnComputeRoll').addEventListener('click', computeRoll);
+
+  // Export / Import JSON
+  document.getElementById('btnExportJson').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${(state.name || 'personaggio').toLowerCase().replace(/\s+/g, '_')}_liv${state.level}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('importJsonInput').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const imported = JSON.parse(ev.target.result);
+        state = { ...state, ...imported };
+        syncInputsFromState();
+        populateStaticSelects();
+        saveAndRender();
+        alert(`Personaggio "${state.name}" caricato con successo!`);
+      } catch {
+        alert('File JSON non valido.');
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  // Modali Info (?)
+  document.querySelectorAll('[data-info]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const guide = INFO_GUIDES[btn.dataset.info];
+      if (!guide) return;
+      document.getElementById('infoModalTitle').textContent = guide.title;
+      document.getElementById('infoModalBody').innerHTML = guide.html;
+      document.getElementById('infoModal').classList.remove('hidden');
+    });
+  });
+
+  document.getElementById('btnCloseModal').addEventListener('click', () => {
+    document.getElementById('infoModal').classList.add('hidden');
+  });
+  document.getElementById('infoModal').addEventListener('click', e => {
+    if (e.target.id === 'infoModal') e.target.classList.add('hidden');
+  });
+}
+
+function syncInputsFromState() {
+  document.getElementById('editionSelect').value = state.edition;
+  document.getElementById('charName').value = state.name;
+  document.getElementById('charLevel').value = state.level;
+}
+
+// --- AVVIO ---
+loadState();
+populateStaticSelects();
+syncInputsFromState();
+bindEvents();
+saveAndRender();
