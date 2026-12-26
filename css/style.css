@@ -16,18 +16,17 @@
 
 body {
   font-family: 'Inter', sans-serif;
-  background: radial-gradient(circle at top, #21192e 0%, var(--bg-deep) 65%);
+  background: linear-gradient(rgba(15, 13, 19, 0.80), rgba(15, 13, 19, 0.92)),
+              url('../assets/bg-tavern.png') center/cover fixed;
   color: var(--text);
   min-height: 100vh;
   line-height: 1.5;
 }
 
-/* Se generi lo sfondo personalizzato, decommenta queste righe:
-body {
-  background: linear-gradient(rgba(15,13,19,0.82), rgba(15,13,19,0.92)),
-              url('../assets/bg-tavern.webp') center/cover fixed;
+.card {
+  background: linear-gradient(rgba(26, 22, 34, 0.90), rgba(26, 22, 34, 0.94)),
+              url('../assets/parchment.png') center/cover;
 }
-*/
 
 h1, h2, h3, h4 {
   font-family: 'Cinzel', serif;
@@ -79,30 +78,42 @@ h1, h2, h3, h4 {
 
 /* NAV */
 .main-nav {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 0;
   margin: 16px 0 20px;
+  aspect-ratio: 16 / 9;
+  max-height: 320px;
+  border: 2px solid var(--gold);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: url('../assets/hub-menu.png') center/cover no-repeat;
 }
 
 .nav-btn {
-  padding: 13px 10px;
-  background: var(--bg-card);
+  background: rgba(15, 13, 19, 0.35);
   color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 0;
   font-family: 'Cinzel', serif;
-  font-size: 0.92rem;
+  font-size: 1rem;
+  font-weight: 700;
+  text-shadow: 0 2px 8px #000;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
-.nav-btn:hover { border-color: var(--gold); transform: translateY(-1px); }
-.nav-btn.active {
-  background: linear-gradient(135deg, #352717, #241b2e);
+.nav-btn:hover {
+  background: rgba(212, 175, 55, 0.18);
   border-color: var(--gold);
-  color: var(--gold);
-  box-shadow: 0 0 14px var(--gold-soft);
+}
+
+.nav-btn.active {
+  background: rgba(212, 175, 55, 0.28);
+  border: 2px solid var(--gold);
+  color: #fff;
 }
 
 /* CARDS & LAYOUT */
