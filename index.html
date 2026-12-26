@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grimorio D&D — Creazione Personaggio & Companion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="crest">🐉</span>
+        <div>
+          <h1>Grimorio D&D</h1>
+          <p class="subtitle">Character Builder & Assistente di Sessione</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="edition-badge">
+          <span>Edizione:</span>
+          <select id="editionSelect">
+            <option value="5.5e" selected>D&D 5.5e (2024)</option>
+            <option value="5e">D&D 5e (2014)</option>
+            <option value="3.5e">D&D 3.5e</option>
+            <option value="4e">D&D 4e</option>
+          </select>
+        </label>
+        <button class="btn-icon" data-info="editions" title="Differenze tra edizioni">?</button>
+        <button class="btn-secondary" id="btnExportJson">⬇ Esporta JSON</button>
+        <button class="btn-gold" id="btnPrintPdf">📄 Esporta PDF</button>
+        <label class="btn-secondary file-label">
+          ⬆ Importa JSON
+          <input type="file" id="importJsonInput" accept=".json" hidden />
+        </label>
+      </div>
+    </header>
+
+    <!-- NAVIGAZIONE PRINCIPALE (Supporta anche sfondo mappabile in CSS) -->
+    <nav class="main-nav" id="mainNav">
+      <button class="nav-btn active" data-tab="creator">⚔️ 1. Crea & Ottimizza</button>
+      <button class="nav-btn" data-tab="sheet">📜 2. Scheda & Combattimento</button>
+      <button class="nav-btn" data-tab="spells">✨ 3. Magie & Equipaggiamento</button>
+      <button class="nav-btn" data-tab="calculator">🎲 4. Verifica Tiro (Anti-Master)</button>
+    </nav>
+
+    <!-- ==================== TAB 1: CREAZIONE PERSONAGGIO ==================== -->
+    <main class="content">
+      <section id="tab-creator" class="tab-panel active">
+        <div class="grid-2">
+          <!-- IDENTITÀ & REGOLE -->
+          <div class="card">
+            <div class="card-header">
+              <h2>Identità del Personaggio</h2>
+              <button class="btn-icon" data-info="creation">?</button>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="charName">Nome Personaggio</label>
+                <input type="text" id="charName" placeholder="Es. Thaldrin Fogliaombra" />
+              </div>
+
+              <div class="field">
+                <label for="charLevel">Livello di Partenza (1–20)</label>
+                <select id="charLevel">
+  <option value="1" selected>Livello 1</option>
+  <option value="2">Livello 2</option>
+  <option value="3">Livello 3</option>
+  <option value="4">Livello 4</option>
+  <option value="5">Livello 5</option>
+  <option value="6">Livello 6</option>
+  <option value="7">Livello 7</option>
+  <option value="8">Livello 8</option>
+  <option value="9">Livello 9</option>
+  <option value="10">Livello 10</option>
+  <option value="11">Livello 11</option>
+  <option value="12">Livello 12</option>
+  <option value="13">Livello 13</option>
+  <option value="14">Livello 14</option>
+  <option value="15">Livello 15</option>
+  <option value="16">Livello 16</option>
+  <option value="17">Livello 17</option>
+  <option value="18">Livello 18</option>
+  <option value="19">Livello 19</option>
+  <option value="20">Livello 20</option>
+</select>
+                <small id="levelSummaryHint" class="hint"></small>
+              </div>
+
+              <div class="field">
+                <label for="raceSelect">Razza / Specie</label>
+                <div class="inline-row">
+                  <select id="raceSelect"></select>
+                  <button class="btn-gold-outline" id="btnToggleCustomRace">+ Personalizza</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="classSelect">Classe</label>
+                <select id="classSelect"></select>
+              </div>
+
+              <div class="field">
+                <label for="subclassSelect">Sottoclasse (dal liv. 3)</label>
+                <select id="subclassSelect"></select>
+              </div>
+
+              <div class="field full">
+                <label for="playstyleSelect">Stile di Gioco / Ruolo Tattico</label>
+                <select id="playstyleSelect"></select>
+                <small id="playstyleDesc" class="hint"></small>
+              </div>
+            </div>
+
+            <!-- PANNELLO RAZZA PERSONALIZZATA -->
+            <div id="customRacePanel" class="sub-card hidden">
+              <h3>✨ Crea Razza Personalizzata</h3>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="customRaceName">Nome Razza</label>
+                  <input type="text" id="customRaceName" placeholder="Es. Mezzodrago Astrale" />
+                </div>
+                <div class="field">
+                  <label for="customRaceSpeed">Velocità (m)</label>
+                  <input type="number" id="customRaceSpeed" value="9" min="6" max="18" />
+                </div>
+                <div class="field">
+                  <label for="customRaceBonus1">Bonus +2 a:</label>
+                  <select id="customRaceBonus1" class="stat-select"></select>
+                </div>
+                <div class="field">
+                  <label for="customRaceBonus2">Bonus +1 a:</label>
+                  <select id="customRaceBonus2" class="stat-select"></select>
+                </div>
+                <div class="field full">
+                  <label for="customRaceTraits">Tratti Razziali (separati da virgola)</label>
+                  <input type="text" id="customRaceTraits" placeholder="Es. Scurovisione 18m, Resistenza al Fuoco, Volo 1/giorno" />
+                </div>
+              </div>
+              <button class="btn-gold" id="btnSaveCustomRace">Applica Razza Personalizzata</button>
+            </div>
+          </div>
+
+          <!-- CONSIGLIER TATTICO: 3 BUILD AUTOMATICHE -->
+          <div class="card">
+            <div class="card-header">
+              <h2>3 Strategie Consigliate</h2>
+              <button class="btn-icon" data-info="presets">?</button>
+            </div>
+            <p class="muted">
+              In base a <strong>Classe, Stile, Razza e Livello</strong>, scegli una delle 3 distribuzioni ottimizzate (con Point Buy + ASI già calcolati):
+            </p>
+            <div id="presetCardsContainer" class="preset-stack"></div>
+          </div>
+        </div>
+
+        <!-- GESTIONE POINT BUY & STATISTICHE -->
+        <div class="card mt-20">
+          <div class="card-header">
+            <h2>Distribuzione Punti Statistica (<span id="pointBuyBudgetLabel">27</span> Punti)</h2>
+            <div class="header-right">
+              <span class="pill" id="pointsRemainingPill">Rimasti: 0 / 27</span>
+              <span class="pill pill-gold" id="asiBonusPill">ASI Livello: +2</span>
+              <button class="btn-icon" data-info="pointbuy">?</button>
+            </div>
+          </div>
+
+          <div class="stats-editor-grid" id="statsEditorGrid"></div>
+
+          <div class="info-banner mt-16" id="buildExplanationBox">
+            <strong>💡 Perché questa configurazione:</strong> Seleziona una strategia qui sopra per vedere il ragionamento matematico del sistema.
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: SCHEDA & COMBATTIMENTO ==================== -->
+      <section id="tab-sheet" class="tab-panel">
+        <div class="sheet-hero card">
+          <div>
+            <h2 id="sheetCharTitle">Personaggio senza nome</h2>
+            <p id="sheetCharMeta" class="muted"></p>
+          </div>
+          <div class="hero-actions">
+            <button class="btn-secondary" id="btnShortRest">⛺ Riposo Breve</button>
+            <button class="btn-gold" id="btnLongRest">🌙 Riposo Lungo</button>
+            <button class="btn-icon" data-info="rests">?</button>
+          </div>
+        </div>
+
+        <!-- KPI COMBATTIMENTO -->
+        <div class="kpi-grid mt-16">
+          <div class="kpi-card">
+            <span class="kpi-label">Classe Armatura (CA)</span>
+            <strong id="kpiAC">10</strong>
+            <small id="kpiACFormula" class="muted"></small>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Punti Ferita (PF)</span>
+            <div class="hp-controls">
+              <button class="btn-mini" id="btnHpMinus">-</button>
+              <strong id="kpiHP">0 / 0</strong>
+              <button class="btn-mini" id="btnHpPlus">+</button>
+            </div>
+            <small id="kpiHitDie" class="muted"></small>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label" id="kpiProfLabel">Bonus Competenza</span>
+            <strong id="kpiProf">+3</strong>
+            <small id="kpiInit" class="muted"></small>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">CD Incantesimi / Attacco</span>
+            <strong id="kpiSpellDC">—</strong>
+            <small id="kpiSpellAtk" class="muted"></small>
+          </div>
+        </div>
+
+        <div class="grid-2 mt-16">
+          <!-- STATISTICHE FINALI & TIRI SALVEZZA -->
+          <div class="card">
+            <div class="card-header">
+              <h3 id="savesSectionTitle">Caratteristiche & Tiri Salvezza</h3>
+              <button class="btn-icon" data-info="saves">?</button>
+            </div>
+            <div id="sheetStatsSummary" class="sheet-stats-list"></div>
+          </div>
+
+          <!-- ABILITÀ, CONDIZIONI & ECONOMIA D'AZIONE -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Stato in Combattimento & Condizioni</h3>
+              <button class="btn-icon" data-info="combat">?</button>
+            </div>
+
+            <div class="toggle-row">
+              <label class="switch-pill">
+                <input type="checkbox" id="chkConcentration" />
+                <span>🧠 In Concentrazione</span>
+              </label>
+              <label class="switch-pill">
+                <input type="checkbox" id="chkInspiration" />
+                <span>⭐ Ispirazione Eroica</span>
+              </label>
+            </div>
+
+            <div class="conditions-wrap mt-12" id="conditionsWrap"></div>
+
+            <div class="sub-card mt-16">
+              <h4>⚡ Economia del Turno (Promemoria)</h4>
+              <ul class="compact-list">
+                <li><strong>1 Azione:</strong> Attaccare, Lanciare Magia, Scattare, Disimpegnarsi, Schivare, Aiutare.</li>
+                <li><strong>1 Azione Bonus:</strong> Solo se una capacità o magia lo specifica.</li>
+                <li><strong>1 Reazione:</strong> 1 volta per round (es. Attacco di Opportunità, <em>Scudo</em>, <em>Controincantesimo</em>).</li>
+                <li><strong>Movimento:</strong> <span id="sheetSpeed">9m</span> (puoi spezzarlo prima e dopo l'azione).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- TRATTI RAZZIALI & NOTE -->
+        <div class="card mt-16">
+          <div class="card-header">
+            <h3>Tratti Razziali, Privilegi & Note di Sessione</h3>
+          </div>
+          <p id="sheetTraitsDisplay" class="muted"></p>
+          <textarea id="charNotes" rows="4" placeholder="Annota qui oggetti magici, alleati, PNG, oro o obiettivi della sessione..."></textarea>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: MAGIE & EQUIPAGGIAMENTO ==================== -->
+      <section id="tab-spells" class="tab-panel">
+        <div class="grid-2">
+          <!-- SLOT INCANTESIMO -->
+          <div class="card">
+            <div class="card-header">
+              <h2>Slot Incantesimo Giornalieri</h2>
+              <button class="btn-icon" data-info="spells">?</button>
+            </div>
+            <p class="muted">Clicca sulle sfere per segnare gli slot spesi durante la sessione:</p>
+            <div id="spellSlotsContainer" class="slots-container"></div>
+          </div>
+
+          <!-- EQUIPAGGIAMENTO CONSIGLIATO -->
+          <div class="card">
+            <div class="card-header">
+              <h2>Armi & Armature Ottimali</h2>
+              <button class="btn-icon" data-info="equipment">?</button>
+            </div>
+            <div id="recommendedGearContainer"></div>
+          </div>
+        </div>
+
+        <!-- GRIMORIO CONSIGLIATO -->
+        <div class="card mt-16">
+          <div class="card-header">
+            <h2>Incantesimi Consigliati per la tua Strategia</h2>
+            <button class="btn-icon" data-info="castingRules">?</button>
+          </div>
+          <div id="recommendedSpellsContainer" class="spell-grid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: VERIFICA TIRO (ANTI-MASTER) ==================== -->
+      <section id="tab-calculator" class="tab-panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2>🎲 Calcolatore Verifica Tiro</h2>
+              <button class="btn-icon" data-info="calculator">?</button>
+            </div>
+            <p class="muted">
+              Inserisci il risultato del tuo dado fisico (o tiralo qui) per verificare al centesimo il totale reale con tutti i modificatori del tuo personaggio.
+            </p>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="calcD20">Risultato d20</label>
+                <div class="inline-row">
+                  <input type="number" id="calcD20" min="1" max="20" value="12" />
+                  <button class="btn-gold" id="btnRollD20">Tira d20</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="calcStat">Caratteristica usata</label>
+                <select id="calcStat" class="stat-select"></select>
+              </div>
+
+              <div class="field">
+                <label for="calcProfMode">Competenza</label>
+                <select id="calcProfMode">
+                  <option value="0">Nessuna (+0)</option>
+                  <option value="1" selected>Competente (+1x Comp)</option>
+                  <option value="2">Maestria / Expertise (+2x Comp)</option>
+                  <option value="0.5">Tuttofare (+½ Comp)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="calcMiscBonus">Bonus / Penalità extra (es. arma +1, Benedizione)</label>
+                <input type="number" id="calcMiscBonus" value="0" />
+              </div>
+
+              <div class="field full">
+                <label for="calcDC">CD o CA del bersaglio (opzionale per verifica successo)</label>
+                <input type="number" id="calcDC" placeholder="Es. 15" />
+              </div>
+            </div>
+
+            <button class="btn-gold full-width mt-12" id="btnComputeRoll">Calcola Risultato Esatto</button>
+          </div>
+
+          <div class="card result-card">
+            <div class="card-header">
+              <h2>Esito Matematico</h2>
+            </div>
+            <div id="calcOutput" class="calc-output">
+              <div class="big-total">—</div>
+              <p class="muted">Premi "Calcola Risultato Esatto" per scomporre il tiro.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODALE INFO CONTESTUALE -->
+  <div id="infoModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="card-header">
+        <h3 id="infoModalTitle">Guida Regole</h3>
+        <button class="btn-icon" id="btnCloseModal">✕</button>
+      </div>
+      <div id="infoModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="js/rulesData.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
