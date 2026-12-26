@@ -40728,6 +40728,7 @@ Scrivi un racconto epico di circa 20 righe (3-4 paragrafi). Romanza i danni e gl
         </label>
         <button class="btn-icon" data-info="editions" title="Differenze tra edizioni">?</button>
         <button class="btn-secondary" id="btnExportJson">⬇ Esporta JSON</button>
+        <button class="btn-gold" id="btnPrintPdf">📄 Esporta PDF</button>
         <label class="btn-secondary file-label">
           ⬆ Importa JSON
           <input type="file" id="importJsonInput" accept=".json" hidden />
@@ -40777,6 +40778,11 @@ Scrivi un racconto epico di circa 20 righe (3-4 paragrafi). Romanza i danni e gl
               <div class="field">
                 <label for="classSelect">Classe</label>
                 <select id="classSelect"></select>
+              </div>
+
+              <div class="field">
+                <label for="subclassSelect">Sottoclasse (dal liv. 3)</label>
+                <select id="subclassSelect"></select>
               </div>
 
               <div class="field full">
