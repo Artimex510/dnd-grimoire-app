@@ -454,3 +454,17 @@ input:focus, select:focus, textarea:focus {
 @media (max-width: 520px) {
   .form-grid, .stats-editor-grid { grid-template-columns: repeat(2, 1fr); }
 }
+/* STILE ESPORTAZIONE PDF / STAMPA */
+@media print {
+  body { background: #fff !important; color: #000 !important; }
+  .topbar-actions, .main-nav, .hero-actions, .btn-icon, .btn-mini, #tab-creator, #tab-calculator { display: none !important; }
+  #tab-sheet, #tab-spells { display: block !important; }
+  .card, .sub-card, .kpi-card, .sheet-stat-row, .spell-card {
+    background: #fff !important;
+    color: #000 !important;
+    border: 1px solid #999 !important;
+    box-shadow: none !important;
+  }
+  h1, h2, h3, h4, .kpi-card strong { color: #111 !important; }
+  .muted { color: #333 !important; }
+}
