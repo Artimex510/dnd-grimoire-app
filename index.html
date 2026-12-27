@@ -358,8 +358,10 @@
 
           <h4 class="sub-section-title mt-16">Talenti Scelti (Feats)</h4>
           <div class="feat-add-form">
-            <input type="text" id="featNameInput" list="commonFeatsList" placeholder="Nome talento (es. Allerta, Tiro Rapido...)" />
-            <datalist id="commonFeatsList"></datalist>
+            <select id="featPresetSelect">
+              <option value="">⚡ Scegli dai suggerimenti...</option>
+            </select>
+            <input type="text" id="featNameInput" placeholder="Nome talento (es. Allerta, Tiro Rapido...)" />
             <input type="text" id="featDescInput" placeholder="Effetto breve (opzionale)" />
             <button class="btn-gold" id="btnAddFeat">+ Aggiungi</button>
           </div>
