@@ -253,6 +253,18 @@ function renderSheet() {
   const cls = getClass();
   const race = getRace();
   const { final } = getFinalStats();
+  const abCol = document.getElementById('classicAbilitiesCol');
+  if (abCol) {
+    abCol.innerHTML = STATS.map(s => {
+      const score = final[s.key];
+      return `
+        <div class="ability-box">
+          <div class="ab-name">${s.short}</div>
+          <div class="ab-mod">${fmtSign(calcMod(score))}</div>
+          <span class="ab-score">${score}</span>
+        </div>`;
+    }).join('');
+  }
   const prof = ed.profByLevel(state.level);
   const maxHp = calcMaxHP(final);
   if (state.currentHp === null || state.currentHp > maxHp) state.currentHp = maxHp;
