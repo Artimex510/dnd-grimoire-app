@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=6" />
+  <link rel="stylesheet" href="css/style.css?v=7" />
 </head>
 <body>
   <div class="app-shell">
@@ -349,6 +349,45 @@
             <button class="btn-icon" data-info="castingRules">?</button>
           </div>
           <div id="recommendedSpellsContainer" class="spell-grid"></div>
+        </div>
+        <!-- SEZIONE ZAINO, MONETE & PESO -->
+        <div class="card mt-16">
+          <div class="card-header">
+            <h3>🎒 Zaino, Monete & Peso</h3>
+            <span id="carryWeightBadge" class="badge-pill">0 kg / 0 kg</span>
+          </div>
+
+          <!-- PORTAFOGLIO MONETE -->
+          <div class="wallet-grid">
+            <div class="coin-box coin-pp">
+              <label for="coinPP">MP (Platino)</label>
+              <input type="number" id="coinPP" min="0" value="0" />
+            </div>
+            <div class="coin-box coin-gp">
+              <label for="coinGP">MO (Oro)</label>
+              <input type="number" id="coinGP" min="0" value="0" />
+            </div>
+            <div class="coin-box coin-sp">
+              <label for="coinSP">MA (Argento)</label>
+              <input type="number" id="coinSP" min="0" value="0" />
+            </div>
+            <div class="coin-box coin-cp">
+              <label for="coinCP">MR (Rame)</label>
+              <input type="number" id="coinCP" min="0" value="0" />
+            </div>
+          </div>
+
+          <!-- AGGIUNGI OGGETTO -->
+          <div class="inv-add-form mt-16">
+            <input type="text" id="invItemName" placeholder="Oggetto (es. Pozione di Cura, Torcia, Pergamena...)" />
+            <input type="number" id="invItemQty" min="1" value="1" placeholder="Qtà" title="Quantità" />
+            <input type="number" id="invItemWeight" min="0" step="0.1" value="0.5" placeholder="Kg" title="Peso singolo (kg)" />
+            <input type="text" id="invItemNote" placeholder="Effetto / Cariche (opzionale)" />
+            <button class="btn-gold" id="btnAddInvItem">+ Aggiungi</button>
+          </div>
+
+          <!-- LISTA OGGETTI -->
+          <div id="inventoryList" class="inv-list mt-12"></div>
         </div>
       </section>
 
