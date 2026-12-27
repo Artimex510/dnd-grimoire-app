@@ -505,12 +505,17 @@ function renderFeats() {
   const featsListEl = document.getElementById('featsList');
   if (!classListEl || !featsListEl) return;
 
-  // Popola i suggerimenti datalist una sola volta
-  const dl = document.getElementById('commonFeatsList');
-  if (dl && !dl.children.length) {
-    dl.innerHTML = COMMON_FEATS.map(f => `<option value="${f.name}"></option>`).join('');
+// Popola il menu a tendina dei suggerimenti una sola volta
+  const sel = document.getElementById('featPresetSelect');
+  if (sel && sel.options.length <= 1) {
+    COMMON_FEATS.forEach((f, idx) => {
+      const opt = document.createElement('option');
+      opt.value = idx;
+      opt.textContent = f.name;
+      sel.appendChild(opt);
+    });
   }
-
+  
   // 1. Privilegi di classe fino al livello attuale (+ prossimo sblocco)
   const allClsFeats = CLASS_FEATURES[state.classId] || [];
   const unlocked = allClsFeats.filter(f => f.lvl <= state.level);
@@ -963,11 +968,16 @@ document.getElementById('btnAddInvItem')?.addEventListener('click', () => {
   document.getElementById('invItemNote').value = '';
   saveAndRender();
 });
-  document.getElementById('featNameInput')?.addEventListener('change', e => {
-  const preset = COMMON_FEATS.find(f => f.name.toLowerCase() === e.target.value.trim().toLowerCase());
-  const descEl = document.getElementById('featDescInput');
-  if (preset && descEl && !descEl.value.trim()) descEl.value = preset.desc;
-});
+  document.getElementById('featPresetSelect')?.addEventListener('change', e => {
+    const idx = e.target.value;
+    if (idx === '') return;
+    const preset = COMMON_FEATS[Number(idx)];
+    if (preset) {
+      document.getElementById('featNameInput').value = preset.name;
+      document.getElementById('featDescInput').value = preset.desc;
+    }
+    e.target.value = '';
+  });
 
 document.getElementById('btnAddFeat')?.addEventListener('click', () => {
   const nameEl = document.getElementById('featNameInput');
