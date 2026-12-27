@@ -455,15 +455,41 @@ const CLASS_FEATURES = {
 };
 
 const COMMON_FEATS = [
-  { name: 'Allerta', desc: '+5 Iniziativa, non puoi essere sorpreso.' },
-  { name: 'Incantatore da Guerra', desc: 'Vantaggio ai TS su COS per mantenere la Concentrazione.' },
-  { name: 'Robusto (Tough)', desc: '+2 PF massimi per ogni livello del personaggio.' },
-  { name: 'Tiratore Scelto', desc: 'Ignori copertura, nessun svantaggio a gittata lunga.' },
-  { name: 'Maestro d\'Armi Pesanti', desc: 'Attacco bonus su critico/uccisione e danni pesanti.' },
-  { name: 'Sentinella', desc: 'Gli attacchi di opportunità azzerano la velocità del bersaglio.' },
+  // === 5.5e ORIGINE (Livello 1) ===
+  { name: 'Allerta (5.5e Origine)', desc: 'Aggiungi Bonus Competenza all\'Iniziativa e puoi scambiarla con un alleato.' },
+  { name: 'Fortunato (5.5e Origine)', desc: 'Punti Fortuna pari alla Competenza per ottenere Vantaggio o imporre Svantaggio.' },
+  { name: 'Iniziato alla Magia (5.5e Origine)', desc: '2 trucchetti e 1 incantesimo di 1° liv. gratis (Chierico, Druido o Mago).' },
+  { name: 'Robusto / Tough (5.5e Origine)', desc: '+2 PF massimi per ogni livello del personaggio.' },
+  { name: 'Artigiano (5.5e Origine)', desc: 'Competenza in 3 attrezzi da artigiano e sconto del 20% sugli oggetti non magici.' },
+  { name: 'Guaritore (5.5e Origine)', desc: 'Usi il kit da guaritore per far spendere Dadi Vita e ritiri gli 1 sui dadi cura.' },
+  { name: 'Lottatore da Taverna (5.5e Origine)', desc: 'Attacchi senz\'armi 1d4+FOR, spingi di 1,5m e ritiri gli 1 sui danni.' },
+  { name: 'Musicista (5.5e Origine)', desc: 'Competenza in 3 strumenti; dopo un riposo dai Ispirazione Eroica agli alleati.' },
+
+  // === 5e / 5.5e GENERALI ===
+  { name: 'Incantatore da Guerra', desc: 'Vantaggio ai TS su COS per la Concentrazione e lanci magie come Attacco di Opportunità.' },
+  { name: 'Maestro d\'Armi Pesanti', desc: 'Danni extra con armi pesanti e attacco bonus su critico o uccisione.' },
+  { name: 'Tiratore Scelto', desc: 'Ignori copertura parziale/tre quarti, nessun svantaggio a gittata lunga o in mischia.' },
+  { name: 'Sentinella', desc: 'Gli Attacchi di Opportunità azzerano la velocità del nemico e colpisci chi si disimpegna.' },
+  { name: 'Maestro delle Armi su Asta', desc: 'Attacco bonus 1d4 con l\'estremità e Attacco di Opportunità quando un nemico entra in portata.' },
+  { name: 'Resiliente', desc: '+1 a una caratteristica e ottieni Competenza nei suoi Tiri Salvezza.' },
+  { name: 'Mobile / Rapido', desc: '+3m di velocità, ignori terreno difficile quando scatti e puoi evitare Attacchi di Opportunità.' },
+  { name: 'Esperto di Balestre', desc: 'Ignori la proprietà Ricarica e puoi attaccare con l\'azione bonus usando una balestra leggera.' },
+  { name: 'Tocco Fatato', desc: '+1 INT/SAG/CAR, impari Passo Velato e 1 incantesimo di 1° liv. (Divinazione/Ammaliamento).' },
+  { name: 'Telecinetico', desc: '+1 INT/SAG/CAR, Mano Magica invisibile e spingi/tiri un bersaglio di 1,5m come azione bonus.' },
+  { name: 'Adepto Elementale', desc: 'Ignori la Resistenza a un elemento scelto e gli 1 sui dadi danno contano come 2.' },
+
+  // === D&D 3.5e ===
+  { name: 'Attacco Poderoso (3.5e)', desc: 'Riduci il tiro per colpire per aggiungere lo stesso bonus (o doppio a 2 mani) ai danni.' },
+  { name: 'Incalzare (3.5e)', desc: 'Se abbatti un nemico in mischia, ottieni subito un attacco extra contro un bersaglio adiacente.' },
+  { name: 'Iniziativa Migliorata (3.5e)', desc: '+4 permanente a tutti i tiri di Iniziativa.' },
+  { name: 'Schivare (3.5e)', desc: '+1 di schivare alla CA contro un avversario designato.' },
+  { name: 'Mobilità (3.5e)', desc: '+4 di schivare alla CA contro gli Attacchi di Opportunità causati dal movimento.' },
+  { name: 'Riflessi in Combattimento (3.5e)', desc: 'Esegui Attacchi di Opportunità extra per round pari al tuo mod Destrezza.' },
+  { name: 'Arma Accurata (3.5e)', desc: 'Usi Destrezza al posto di Forza al tiro per colpire con armi leggere.' },
   { name: 'Tiro Ravvicinato (3.5e)', desc: '+1 a colpire e ai danni a distanza entro 9m.' },
-  { name: 'Tiro Rapido (3.5e)', desc: 'Un attacco a distanza extra per round (-2 a tutti i tiri).' },
-  { name: 'Incantesimi Focalizzati (3.5e)', desc: '+1 alla CD dei TS per una scuola di magia.' }
+  { name: 'Tiro Rapido (3.5e)', desc: 'Un attacco a distanza extra per round (-2 a tutti gli attacchi del turno).' },
+  { name: 'Incantesimi Focalizzati (3.5e)', desc: '+1 alla CD dei Tiri Salvezza per una scuola di magia scelta.' },
+  { name: 'Incantesimi Rapidi (3.5e)', desc: 'Lanci un incantesimo come azione veloce usando uno slot di 4 livelli superiore.' }
 ];
 
 INFO_GUIDES.feats = {
