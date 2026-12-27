@@ -1,0 +1,27 @@
+{
+  "id": "/",
+  "name": "Grimorio D&D — Character Builder",
+  "short_name": "Grimorio D&D",
+  "description": "Character Builder e Assistente di Sessione per D&D 3.5e, 4e, 5e e 5.5e",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f0d13",
+  "theme_color": "#0f0d13",
+  "lang": "it",
+  "icons": [
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
