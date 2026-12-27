@@ -17,6 +17,11 @@ let state = {
   concentration: false,
   inspiration: false,
   skills: {},
+  coins: { pp: 0, gp: 15, sp: 0, cp: 0 },
+  inventory: [
+  { id: 'def1', name: 'Zaino da Esploratore', qty: 1, weight: 2.5, note: 'Razioni, giaciglio, otre' },
+  { id: 'def2', name: 'Pozione di Guarigione', qty: 1, weight: 0.2, note: 'Recupera 2d4+2 PF' }
+  ],
   notes: ''
 };
 let showOnlyActiveSkills = false;
@@ -426,6 +431,66 @@ function renderSkills() {
   });
 }
 
+function renderInventory() {
+  const listEl = document.getElementById('inventoryList');
+  if (!listEl) return;
+
+  if (!state.coins) state.coins = { pp: 0, gp: 0, sp: 0, cp: 0 };
+  if (!Array.isArray(state.inventory)) state.inventory = [];
+
+  document.getElementById('coinPP').value = state.coins.pp || 0;
+  document.getElementById('coinGP').value = state.coins.gp || 0;
+  document.getElementById('coinSP').value = state.coins.sp || 0;
+  document.getElementById('coinCP').value = state.coins.cp || 0;
+
+  const { final } = getFinalStats();
+  const maxCarry = Math.round(final.STR * 7.5);
+  const totalWeight = state.inventory.reduce((sum, it) => sum + ((Number(it.qty) || 0) * (Number(it.weight) || 0)), 0);
+
+  const badge = document.getElementById('carryWeightBadge');
+  badge.textContent = `${totalWeight.toFixed(1)} kg / ${maxCarry} kg`;
+  badge.classList.toggle('overweight', totalWeight > maxCarry);
+
+  if (!state.inventory.length) {
+    listEl.innerHTML = `<p class="muted">Lo zaino è vuoto. Aggiungi armi, pozioni, pergamene o oggetti qui sopra.</p>`;
+    return;
+  }
+
+  listEl.innerHTML = state.inventory.map(it => {
+    const subW = ((Number(it.qty) || 0) * (Number(it.weight) || 0)).toFixed(1);
+    return `
+      <div class="inv-row">
+        <div class="inv-info">
+          <strong>${it.name}</strong>
+          ${it.note ? `<small>${it.note}</small>` : ''}
+        </div>
+        <div class="inv-controls">
+          <span class="inv-weight-tag">${subW} kg</span>
+          <button class="btn-mini" data-inv-qty="${it.id}" data-delta="-1">-</button>
+          <span class="skill-rank-val">x${it.qty}</span>
+          <button class="btn-mini" data-inv-qty="${it.id}" data-delta="1">+</button>
+          <button class="btn-mini" data-inv-del="${it.id}" title="Rimuovi">🗑️</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  listEl.querySelectorAll('[data-inv-qty]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = state.inventory.find(x => x.id === btn.dataset.invQty);
+      if (!item) return;
+      item.qty = Math.max(0, (Number(item.qty) || 0) + Number(btn.dataset.delta));
+      saveAndRender();
+    });
+  });
+
+  listEl.querySelectorAll('[data-inv-del]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.inventory = state.inventory.filter(x => x.id !== btn.dataset.invDel);
+      saveAndRender();
+    });
+  });
+}
+
 function renderSpellsAndGear() {
   const slots = getSpellSlots();
   const slotsEl = document.getElementById('spellSlotsContainer');
@@ -523,6 +588,7 @@ function saveAndRender() {
   renderStatsEditor();
   renderSheet();
   renderSkills();
+  renderInventory();
   renderSpellsAndGear();
 }
 
@@ -708,6 +774,30 @@ document.getElementById('btnPrintPdf')?.addEventListener('click', () => {
   showOnlyActiveSkills = !showOnlyActiveSkills;
   e.currentTarget.textContent = showOnlyActiveSkills ? 'Mostra: Solo Attive' : 'Mostra: Tutte';
   renderSkills();
+});
+  ['PP', 'GP', 'SP', 'CP'].forEach(code => {
+  document.getElementById('coin' + code)?.addEventListener('input', e => {
+    if (!state.coins) state.coins = { pp: 0, gp: 0, sp: 0, cp: 0 };
+    state.coins[code.toLowerCase()] = Math.max(0, Number(e.target.value) || 0);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  });
+});
+
+document.getElementById('btnAddInvItem')?.addEventListener('click', () => {
+  const nameEl = document.getElementById('invItemName');
+  const name = nameEl.value.trim();
+  if (!name) return;
+  if (!Array.isArray(state.inventory)) state.inventory = [];
+  state.inventory.push({
+    id: 'item_' + Date.now(),
+    name,
+    qty: Math.max(1, Number(document.getElementById('invItemQty').value) || 1),
+    weight: Math.max(0, Number(document.getElementById('invItemWeight').value) || 0),
+    note: document.getElementById('invItemNote').value.trim()
+  });
+  nameEl.value = '';
+  document.getElementById('invItemNote').value = '';
+  saveAndRender();
 });
 }
 
