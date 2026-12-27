@@ -538,6 +538,109 @@ input, select, textarea { width: 100%; min-width: 0; }
   .card { padding: 14px; }
 }
 
+/* === SCHEDA UFFICIALE A 3 COLONNE === */
+.sheet-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  border: 2px solid var(--gold) !important;
+}
+.sheet-kicker {
+  font-size: 0.72rem;
+  letter-spacing: 1.5px;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.official-sheet-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.classic-abilities-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.ability-box {
+  background: var(--bg-sub);
+  border: 2px solid rgba(212, 175, 55, 0.55);
+  border-radius: 12px;
+  padding: 10px 6px;
+  text-align: center;
+  position: relative;
+}
+.ability-box .ab-name {
+  font-family: 'Cinzel', serif;
+  font-size: 0.75rem;
+  color: var(--gold);
+  letter-spacing: 0.6px;
+}
+.ability-box .ab-mod {
+  font-family: 'Cinzel', serif;
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.15;
+  margin: 4px 0;
+}
+.ability-box .ab-score {
+  display: inline-block;
+  min-width: 34px;
+  padding: 1px 8px;
+  border-radius: 99px;
+  border: 1px solid var(--gold);
+  background: #120f18;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.combat-top-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.shield-box, .mini-stat-box {
+  background: var(--bg-sub);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 6px;
+  text-align: center;
+}
+.shield-box {
+  border: 2px solid var(--gold);
+  border-radius: 10px 10px 26px 26px;
+}
+.shield-box strong, .mini-stat-box strong {
+  display: block;
+  font-family: 'Cinzel', serif;
+  font-size: 1.55rem;
+  color: var(--gold);
+}
+
+.hp-panel {
+  background: var(--bg-sub);
+  border: 2px solid #a82834;
+  border-radius: 10px;
+  padding: 12px;
+  text-align: center;
+}
+.hp-panel strong {
+  font-family: 'Cinzel', serif;
+  font-size: 1.55rem;
+  color: var(--text);
+}
+
+@media (max-width: 900px) {
+  .official-sheet-grid { grid-template-columns: 1fr; }
+}
+
 /* STILE ESPORTAZIONE PDF / STAMPA */
 @media print {
   body { background: #fff !important; color: #000 !important; }
