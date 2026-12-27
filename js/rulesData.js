@@ -375,3 +375,100 @@ INFO_GUIDES.skills = {
     <p><strong>In D&D 3.5e:</strong> usa i tasti <code>-</code> e <code>+</code> per assegnare i <strong>Gradi</strong> accumulati salendo di livello (il totale somma automaticamente Gradi + Modificatore).</p>
     <p>Clicca su <strong>🎲</strong> accanto a qualsiasi abilità per tirare subito <code>1d20 + Totale</code>.</p>`
 };
+
+// === PRIVILEGI DI CLASSE PER LIVELLO ===
+const CLASS_FEATURES = {
+  fighter: [
+    { lvl: 1, name: 'Stile di Combattimento & Recuperare Energie', desc: 'Azione bonus: recuperi 1d10 + livello PF.' },
+    { lvl: 2, name: 'Azione Impetuosa (Action Surge)', desc: '1 azione extra nel tuo turno (1/riposo).' },
+    { lvl: 3, name: 'Archetipo Marziale', desc: 'Sblocchi la tua sottoclasse da Guerriero.' },
+    { lvl: 5, name: 'Attacco Extra', desc: 'Attacchi 2 volte con l\'azione di Attacco.' },
+    { lvl: 9, name: 'Indomito', desc: 'Ritiri un Tiro Salvezza fallito.' },
+    { lvl: 11, name: 'Attacco Extra (2)', desc: 'Attacchi 3 volte con l\'azione di Attacco.' }
+  ],
+  wizard: [
+    { lvl: 1, name: 'Recupero Arcano', desc: '1/giorno dopo un riposo breve recuperi slot incantesimo.' },
+    { lvl: 2, name: 'Tradizione Arcana', desc: 'Scegli la tua scuola di magia.' },
+    { lvl: 5, name: 'Incantesimi di 3° Livello', desc: 'Accesso a Palla di Fuoco, Controincantesimo, Volare.' },
+    { lvl: 10, name: 'Privilegio di Tradizione', desc: 'Potenziamento avanzato della tua scuola arcana.' },
+    { lvl: 18, name: 'Maestria negli Incantesimi', desc: 'Lanci a volontà un incantesimo di 1° e uno di 2° livello.' }
+  ],
+  druid: [
+    { lvl: 1, name: 'Druidico & Senso della Natura', desc: 'Linguaggio segreto dei druidi e affinità con la natura.' },
+    { lvl: 2, name: 'Forma Selvatica / Compagno Animale', desc: 'Ti trasformi in bestia (5e) o ottieni un compagno animale (3.5e).' },
+    { lvl: 3, name: 'Passo Senza Tracce / Circolo Druidico', desc: 'Non lasci tracce naturali e sblocchi il tuo Circolo.' },
+    { lvl: 5, name: 'Incantesimi di 3° Livello', desc: 'Accesso a Evoca Animali, Invocare il Fulmine.' },
+    { lvl: 18, name: 'Corpo Senza Tempo & Incantesimi Bestiali', desc: 'Lanci incantesimi anche in Forma Selvatica.' }
+  ],
+  cleric: [
+    { lvl: 1, name: 'Dominio Divino', desc: 'Incantesimi di dominio sempre preparati e privilegi sacri.' },
+    { lvl: 2, name: 'Incanalare Divinità', desc: 'Scacciare Non Morti o potere del tuo Dominio.' },
+    { lvl: 5, name: 'Distruggere Non Morti', desc: 'I non morti di basso GS vengono distrutti all\'istante.' },
+    { lvl: 10, name: 'Intervento Divino', desc: 'Invochi l\'aiuto diretto della tua divinità.' }
+  ],
+  rogue: [
+    { lvl: 1, name: 'Attacco Furtivo & Maestria', desc: 'Danni extra (+1d6 ogni 2 livelli) con vantaggio o alleato vicino.' },
+    { lvl: 2, name: 'Azione Scaltra', desc: 'Azione bonus: Scattare, Disimpegnarsi o Nascondersi.' },
+    { lvl: 5, name: 'Schivata Prodigiosa', desc: 'Reazione: dimezzi i danni di un attacco che ti colpisce.' },
+    { lvl: 7, name: 'Elusione', desc: 'Subisci 0 danni (o metà) sui TS su Destrezza ad area.' }
+  ],
+  barbarian: [
+    { lvl: 1, name: 'Ira & Difesa Senza Armatura', desc: 'Resistenza ai danni fisici e bonus ai danni in mischia.' },
+    { lvl: 2, name: 'Attacco Irruento & Percezione del Pericolo', desc: 'Vantaggio agli attacchi in mischia e ai TS su DES.' },
+    { lvl: 5, name: 'Attacco Extra & Movimento Veloce', desc: '2 attacchi per turno e +3m di velocità.' },
+    { lvl: 9, name: 'Critico Brutale', desc: 'Dadi di danno extra quando metti a segno un colpo critico.' }
+  ],
+  paladin: [
+    { lvl: 1, name: 'Percezione del Divino & Imposizione delle Mani', desc: 'Riserva di cure pari a 5 × livello PF.' },
+    { lvl: 2, name: 'Punizione Divina (Smite)', desc: 'Spendi uno slot per aggiungere 2d8+ danni radiosi.' },
+    { lvl: 5, name: 'Attacco Extra', desc: 'Attacchi 2 volte con l\'azione di Attacco.' },
+    { lvl: 6, name: 'Aura di Protezione', desc: 'Tu e gli alleati entro 3m sommate il tuo mod CAR a tutti i TS.' }
+  ],
+  ranger: [
+    { lvl: 1, name: 'Nemico Prescelto & Esploratore Nato', desc: 'Bonus a seguire tracce e muoverti in terreni naturali.' },
+    { lvl: 2, name: 'Stile di Combattimento & Incantesimi', desc: 'Accesso a Marchio del Cacciatore e stile marziale.' },
+    { lvl: 5, name: 'Attacco Extra', desc: 'Attacchi 2 volte con l\'azione di Attacco.' },
+    { lvl: 8, name: 'Passo Lesto', desc: 'Il terreno difficile non magico non ti rallenta.' }
+  ],
+  bard: [
+    { lvl: 1, name: 'Ispirazione Bardica', desc: 'Azione bonus: doni un dado bonus (d6→d12) a un alleato.' },
+    { lvl: 2, name: 'Factotum & Canto di Riposo', desc: 'Metà competenza alle prove senza competenza.' },
+    { lvl: 5, name: 'Fonte di Ispirazione', desc: 'Recuperi l\'Ispirazione Bardica anche con un riposo breve.' },
+    { lvl: 10, name: 'Segreti Magici', desc: 'Impari 2 incantesimi da qualsiasi lista di classe.' }
+  ],
+  warlock: [
+    { lvl: 1, name: 'Patrono Ultraterreno & Magia del Patto', desc: 'Slot incantesimo recuperati con riposo breve.' },
+    { lvl: 2, name: 'Suppliche Occulte', desc: 'Potenziamenti permanenti (es. Deflagrazione Agonizzante).' },
+    { lvl: 3, name: 'Dono del Patto', desc: 'Catena, Lama o Tomo.' },
+    { lvl: 11, name: 'Arcanum Mistico', desc: 'Lanci 1/giorno un incantesimo di 6° livello senza slot.' }
+  ],
+  sorcerer: [
+    { lvl: 1, name: 'Origine Stregonesca', desc: 'Poteri innati legati alla tua stirpe magica.' },
+    { lvl: 2, name: 'Fonte di Magia', desc: 'Punti Stregoneria pari al tuo livello.' },
+    { lvl: 3, name: 'Metamagia', desc: 'Modifichi gli incantesimi (Rapido, Raddoppiato, Celato).' }
+  ],
+  monk: [
+    { lvl: 1, name: 'Arti Marziali & Difesa Senza Armatura', desc: 'Attacchi senz\'armi con DES e 1 attacco bonus.' },
+    { lvl: 2, name: 'Ki & Movimento Senza Armatura', desc: 'Raffica di Colpi, Difesa Paziente, Passo del Vento.' },
+    { lvl: 5, name: 'Attacco Extra & Colpo Stordente', desc: '2 attacchi e puoi stordire il nemico spendendo 1 Ki.' }
+  ]
+};
+
+const COMMON_FEATS = [
+  { name: 'Allerta', desc: '+5 Iniziativa, non puoi essere sorpreso.' },
+  { name: 'Incantatore da Guerra', desc: 'Vantaggio ai TS su COS per mantenere la Concentrazione.' },
+  { name: 'Robusto (Tough)', desc: '+2 PF massimi per ogni livello del personaggio.' },
+  { name: 'Tiratore Scelto', desc: 'Ignori copertura, nessun svantaggio a gittata lunga.' },
+  { name: 'Maestro d\'Armi Pesanti', desc: 'Attacco bonus su critico/uccisione e danni pesanti.' },
+  { name: 'Sentinella', desc: 'Gli attacchi di opportunità azzerano la velocità del bersaglio.' },
+  { name: 'Tiro Ravvicinato (3.5e)', desc: '+1 a colpire e ai danni a distanza entro 9m.' },
+  { name: 'Tiro Rapido (3.5e)', desc: 'Un attacco a distanza extra per round (-2 a tutti i tiri).' },
+  { name: 'Incantesimi Focalizzati (3.5e)', desc: '+1 alla CD dei TS per una scuola di magia.' }
+];
+
+INFO_GUIDES.feats = {
+  title: 'Talenti (Feats) & Privilegi di Classe',
+  html: `
+    <p><strong>Privilegi di Classe:</strong> si sbloccano automaticamente in base alla Classe e al Livello scelti nella Tab 1.</p>
+    <p><strong>Talenti Scelti:</strong> aggiungi qui i talenti ottenuti al 1° livello (es. Umano/Origine) o ai livelli 3, 4, 8, 12, 16, 19. Puoi scegliere dai suggerimenti o scriverne uno personalizzato.</p>`
+};
