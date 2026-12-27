@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=8" />
+  <link rel="stylesheet" href="css/style.css?v=9" />
 </head>
 <body>
   <div class="app-shell">
@@ -300,6 +300,72 @@
                 <h3>Note & Equipaggiamento</h3>
               </div>
              <textarea id="charNotes" rows="7" placeholder="Annota qui oro, oggetti magici, alleati, PNG o appunti di sessione..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEZIONE ATTACCHI RAPIDI & MUNIZIONI -->
+        <div class="card mt-16">
+          <div class="card-header">
+            <h3>⚔️ Attacchi Rapidi & Munizioni</h3>
+          </div>
+
+          <div id="atkRollBanner" class="info-banner hidden" style="margin-bottom:12px;"></div>
+
+          <div class="atk-add-form">
+            <input type="text" id="atkNameInput" placeholder="Arma / Attacco (es. Spada Lunga, Fionda...)" />
+            <input type="number" id="atkBonusInput" placeholder="Bonus (es. 4)" title="Bonus al tiro per colpire" />
+            <input type="text" id="atkDmgInput" placeholder="Danno & Crit (es. 1d8+3 • x2)" />
+            <button class="btn-gold" id="btnAddAtk">+ Aggiungi</button>
+          </div>
+          <div id="attacksList" class="features-list mt-12"></div>
+
+          <h4 class="sub-section-title mt-16">🏹 Munizioni & Cariche</h4>
+          <div class="ammo-add-form">
+            <input type="text" id="ammoNameInput" placeholder="Es. Frecce, Proiettili Fionda, Cariche Bacchetta..." />
+            <input type="number" id="ammoQtyInput" min="0" value="20" placeholder="Qtà" />
+            <button class="btn-secondary" id="btnAddAmmo">+ Aggiungi</button>
+          </div>
+          <div id="ammoList" class="features-list mt-12"></div>
+        </div>
+
+        <!-- SEZIONE XP, ALLINEAMENTO, LINGUAGGI & ASPETTO -->
+        <div class="card mt-16">
+          <div class="card-header">
+            <h3>📜 Esperienza (XP), Background & Aspetto</h3>
+            <span id="xpPercentBadge" class="badge-pill">0%</span>
+          </div>
+
+          <div class="xp-row">
+            <div class="field">
+              <label for="xpCurrent">XP Attuali</label>
+              <input type="number" id="xpCurrent" min="0" value="0" />
+            </div>
+            <div class="field">
+              <label for="xpNext">XP Prossimo Livello</label>
+              <input type="number" id="xpNext" min="1" value="300" />
+            </div>
+          </div>
+          <div class="xp-bar-track mt-12">
+            <div id="xpBarFill" class="xp-bar-fill" style="width:0%;"></div>
+          </div>
+
+          <div class="bio-grid mt-16">
+            <div class="field">
+              <label for="bioAlignment">Allineamento</label>
+              <input type="text" id="bioAlignment" placeholder="Es. Neutrale Buono, Caotico Neutrale..." />
+            </div>
+            <div class="field">
+              <label for="bioDeity">Divinità / Patrono</label>
+              <input type="text" id="bioDeity" placeholder="Es. Pelor, Mystra, Nessuna..." />
+            </div>
+            <div class="field">
+              <label for="bioLanguages">Linguaggi</label>
+              <input type="text" id="bioLanguages" placeholder="Es. Comune, Elfico, Druidico..." />
+            </div>
+            <div class="field">
+              <label for="bioAppearance">Aspetto (Età, Altezza, Peso, Segni)</label>
+              <input type="text" id="bioAppearance" placeholder="Es. 30 anni, 175 cm, 72 kg, occhi verdi..." />
             </div>
           </div>
         </div>
