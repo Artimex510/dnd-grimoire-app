@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "dev.pages.dnd_grimoire_app.twa",
+        "sha256_cert_fingerprints": ["3D:92:BC:7E:DF:AA:6D:11:74:E2:2A:6B:67:4E:85:E2:43:FD:89:C8:8B:09:30:57:0B:6C:41:6D:D4:4A:7F:5C"]
+      }
+    }]
