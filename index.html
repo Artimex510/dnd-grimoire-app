@@ -179,10 +179,12 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 2: SCHEDA & COMBATTIMENTO ==================== -->
+     <!-- ==================== TAB 2: SCHEDA UFFICIALE A 3 COLONNE ==================== -->
       <section id="tab-sheet" class="tab-panel">
-        <div class="sheet-hero card">
-          <div>
+        <!-- TESTATA STILE SCHEDA CARTACEA -->
+        <div class="sheet-banner card">
+          <div class="sheet-banner-left">
+            <span class="sheet-kicker">SCHEDA DEL PERSONAGGIO</span>
             <h2 id="sheetCharTitle">Personaggio senza nome</h2>
             <p id="sheetCharMeta" class="muted"></p>
           </div>
@@ -193,83 +195,113 @@
           </div>
         </div>
 
-        <!-- KPI COMBATTIMENTO -->
-        <div class="kpi-grid mt-16">
-          <div class="kpi-card">
-            <span class="kpi-label">Classe Armatura (CA)</span>
-            <strong id="kpiAC">10</strong>
-            <small id="kpiACFormula" class="muted"></small>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Punti Ferita (PF)</span>
-            <div class="hp-controls">
-              <button class="btn-mini" id="btnHpMinus">-</button>
-              <strong id="kpiHP">0 / 0</strong>
-              <button class="btn-mini" id="btnHpPlus">+</button>
-            </div>
-            <small id="kpiHitDie" class="muted"></small>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label" id="kpiProfLabel">Bonus Competenza</span>
-            <strong id="kpiProf">+3</strong>
-            <small id="kpiInit" class="muted"></small>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">CD Incantesimi / Attacco</span>
-            <strong id="kpiSpellDC">—</strong>
-            <small id="kpiSpellAtk" class="muted"></small>
-          </div>
-        </div>
-
-        <div class="grid-2 mt-16">
-          <!-- STATISTICHE FINALI & TIRI SALVEZZA -->
-          <div class="card">
-            <div class="card-header">
-              <h3 id="savesSectionTitle">Caratteristiche & Tiri Salvezza</h3>
-              <button class="btn-icon" data-info="saves">?</button>
-            </div>
-            <div id="sheetStatsSummary" class="sheet-stats-list"></div>
-          </div>
-
-          <!-- ABILITÀ, CONDIZIONI & ECONOMIA D'AZIONE -->
-          <div class="card">
-            <div class="card-header">
-              <h3>Stato in Combattimento & Condizioni</h3>
-              <button class="btn-icon" data-info="combat">?</button>
+        <!-- GRIGLIA UFFICIALE A 3 COLONNE -->
+        <div class="official-sheet-grid mt-16">
+          <!-- COLONNA 1: 6 CARATTERISTICHE + TIRI SALVEZZA -->
+          <div class="sheet-col">
+            <div class="card">
+              <div class="card-header">
+                <h3>Caratteristiche</h3>
+                <button class="btn-icon" data-info="saves">?</button>
+              </div>
+              <div id="classicAbilitiesCol" class="classic-abilities-grid"></div>
             </div>
 
-            <div class="toggle-row">
-              <label class="switch-pill">
-                <input type="checkbox" id="chkConcentration" />
-                <span>🧠 In Concentrazione</span>
-              </label>
-              <label class="switch-pill">
-                <input type="checkbox" id="chkInspiration" />
-                <span>⭐ Ispirazione Eroica</span>
-              </label>
+            <div class="card mt-16">
+              <div class="card-header">
+                <h3 id="savesSectionTitle">Tiri Salvezza</h3>
+              </div>
+              <div id="sheetStatsSummary" class="sheet-stats-list"></div>
+            </div>
+          </div>
+
+          <!-- COLONNA 2: SCUDO CA, PF, INIZIATIVA, COMPETENZA & COMBATTIMENTO -->
+          <div class="sheet-col">
+            <div class="card">
+              <div class="combat-top-row">
+                <div class="shield-box">
+                  <span class="kpi-label">CA</span>
+                  <strong id="kpiAC">10</strong>
+                  <small id="kpiACFormula" class="muted"></small>
+                </div>
+                <div class="mini-stat-box">
+                  <span class="kpi-label" id="kpiProfLabel">Competenza</span>
+                  <strong id="kpiProf">+2</strong>
+                  <small id="kpiInit" class="muted"></small>
+                </div>
+                <div class="mini-stat-box">
+                  <span class="kpi-label">Velocità</span>
+                  <strong id="sheetSpeed">9m</strong>
+                  <small class="muted">Per turno</small>
+                </div>
+              </div>
+
+              <!-- BOX PUNTI FERITA -->
+              <div class="hp-panel mt-12">
+                <span class="kpi-label">Punti Ferita Attuali / Massimi</span>
+                <div class="hp-controls">
+                  <button class="btn-mini" id="btnHpMinus">-</button>
+                  <strong id="kpiHP">0 / 0</strong>
+                  <button class="btn-mini" id="btnHpPlus">+</button>
+                </div>
+                <small id="kpiHitDie" class="muted"></small>
+              </div>
+
+              <!-- BOX ATTACCO / MAGIA -->
+              <div class="sub-card mt-12" style="text-align:center;">
+                <span class="kpi-label">CD Incantesimi / Attacco</span>
+                <strong id="kpiSpellDC" style="font-size:1.35rem; color:var(--gold); font-family:'Cinzel',serif;">—</strong>
+                <div id="kpiSpellAtk" class="muted"></div>
+              </div>
             </div>
 
-            <div class="conditions-wrap mt-12" id="conditionsWrap"></div>
+            <!-- STATO & CONDIZIONI -->
+            <div class="card mt-16">
+              <div class="card-header">
+                <h3>Stato & Condizioni</h3>
+                <button class="btn-icon" data-info="combat">?</button>
+              </div>
+              <div class="toggle-row">
+                <label class="switch-pill">
+                  <input type="checkbox" id="chkConcentration" />
+                  <span>🧠 Concentrazione</span>
+                </label>
+                <label class="switch-pill">
+                  <input type="checkbox" id="chkInspiration" />
+                  <span>⭐ Ispirazione</span>
+                </label>
+              </div>
+              <div class="conditions-wrap mt-12" id="conditionsWrap"></div>
+            </div>
+          </div>
 
-            <div class="sub-card mt-16">
-              <h4>⚡ Economia del Turno (Promemoria)</h4>
+          <!-- COLONNA 3: TRATTI, ECONOMIA D'AZIONE & NOTE -->
+          <div class="sheet-col">
+            <div class="card">
+              <div class="card-header">
+                <h3>Tratti & Privilegi</h3>
+              </div>
+              <p id="sheetTraitsDisplay" class="muted"></p>
+            </div>
+
+            <div class="card mt-16">
+              <div class="card-header">
+                <h3>⚡ Economia del Turno</h3>
+              </div>
               <ul class="compact-list">
-                <li><strong>1 Azione:</strong> Attaccare, Lanciare Magia, Scattare, Disimpegnarsi, Schivare, Aiutare.</li>
+                <li><strong>1 Azione:</strong> Attaccare, Magia, Scattare, Schivare, Disimpegnarsi, Aiutare.</li>
                 <li><strong>1 Azione Bonus:</strong> Solo se una capacità o magia lo specifica.</li>
-                <li><strong>1 Reazione:</strong> 1 volta per round (es. Attacco di Opportunità, <em>Scudo</em>, <em>Controincantesimo</em>).</li>
-                <li><strong>Movimento:</strong> <span id="sheetSpeed">9m</span> (puoi spezzarlo prima e dopo l'azione).</li>
+                <li><strong>1 Reazione:</strong> 1 per round (Attacco di Opportunità, <em>Scudo</em>, <em>Controincantesimo</em>).</li>
               </ul>
             </div>
-          </div>
-        </div>
 
-        <!-- TRATTI RAZZIALI & NOTE -->
-        <div class="card mt-16">
-          <div class="card-header">
-            <h3>Tratti Razziali, Privilegi & Note di Sessione</h3>
+            <div class="card mt-16">
+              <div class="card-header">
+                <h3>Note & Equipaggiamento</h3>
+              </div>
+              <textarea id="charNotes" rows="7" placeholder="Annota qui oro, oggetti magici, alleati, PNG o appunti di sessione..."></textarea>
+            </div>
           </div>
-          <p id="sheetTraitsDisplay" class="muted"></p>
-          <textarea id="charNotes" rows="4" placeholder="Annota qui oggetti magici, alleati, PNG, oro o obiettivi della sessione..."></textarea>
         </div>
       </section>
 
