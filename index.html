@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=7" />
+  <link rel="stylesheet" href="css/style.css?v=8" />
 </head>
 <body>
   <div class="app-shell">
@@ -316,6 +316,25 @@
 
           <div id="skillRollBanner" class="info-banner hidden" style="margin-bottom:12px;"></div>
           <div id="skillsGrid" class="skills-grid"></div>
+        </div>
+        <!-- SEZIONE TALENTI (FEATS) & PRIVILEGI DI CLASSE -->
+        <div class="card mt-16">
+          <div class="card-header">
+            <h3>⭐ Talenti (Feats) & Privilegi di Classe</h3>
+            <button class="btn-icon" data-info="feats">?</button>
+          </div>
+
+          <h4 class="sub-section-title">Privilegi di Classe Sbloccati</h4>
+          <div id="classFeaturesList" class="features-list"></div>
+
+          <h4 class="sub-section-title mt-16">Talenti Scelti (Feats)</h4>
+          <div class="feat-add-form">
+            <input type="text" id="featNameInput" list="commonFeatsList" placeholder="Nome talento (es. Allerta, Tiro Rapido...)" />
+            <datalist id="commonFeatsList"></datalist>
+            <input type="text" id="featDescInput" placeholder="Effetto breve (opzionale)" />
+            <button class="btn-gold" id="btnAddFeat">+ Aggiungi</button>
+          </div>
+          <div id="featsList" class="features-list mt-12"></div>
         </div>
       </section>
 
