@@ -641,6 +641,87 @@ input, select, textarea { width: 100%; min-width: 0; }
   .official-sheet-grid { grid-template-columns: 1fr; }
 }
 
+/* === ABILITÀ (SKILLS) === */
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.skill-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-sub);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+.skill-row.active-skill {
+  border-color: rgba(212, 175, 55, 0.55);
+}
+
+.skill-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.skill-prof-btn {
+  min-width: 30px;
+  height: 28px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: #120f18;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.skill-prof-btn.prof-1 { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
+.skill-prof-btn.prof-2 { border-color: #5ce08e; color: #5ce08e; background: rgba(92,224,142,0.14); }
+
+.skill-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.skill-stat-tag {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-left: 4px;
+}
+
+.skill-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.skill-total {
+  min-width: 34px;
+  text-align: right;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--gold);
+}
+.skill-rank-val {
+  min-width: 20px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text);
+}
+
+@media (max-width: 720px) {
+  .skills-grid { grid-template-columns: 1fr; }
+}
+
 /* STILE ESPORTAZIONE PDF / STAMPA */
 @media print {
   body { background: #fff !important; color: #000 !important; }
