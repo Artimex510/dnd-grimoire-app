@@ -23,6 +23,14 @@ let state = {
   { id: 'def2', name: 'Pozione di Guarigione', qty: 1, weight: 0.2, note: 'Recupera 2d4+2 PF' }
   ],
   feats: [],
+  attacks: [
+  { id: 'atk1', name: 'Arma Principale', bonus: 4, dmg: '1d8+2 • Crit x2' }
+  ],
+  ammo: [
+  { id: 'ammo1', name: 'Frecce / Proiettili', qty: 20 }
+  ],
+  xp: { current: 0, next: 300 },
+  bio: { alignment: '', deity: '', languages: 'Comune', appearance: '' },
   notes: ''
 };
 let showOnlyActiveSkills = false;
@@ -551,6 +559,100 @@ function renderFeats() {
   });
 }
 
+function renderCombatAndBio() {
+  const atkEl = document.getElementById('attacksList');
+  const ammoEl = document.getElementById('ammoList');
+  if (!atkEl || !ammoEl) return;
+
+  if (!Array.isArray(state.attacks)) state.attacks = [];
+  if (!Array.isArray(state.ammo)) state.ammo = [];
+  if (!state.xp) state.xp = { current: 0, next: 300 };
+  if (!state.bio) state.bio = { alignment: '', deity: '', languages: '', appearance: '' };
+
+  // 1. Lista Attacchi
+  if (!state.attacks.length) {
+    atkEl.innerHTML = `<p class="muted">Nessun attacco salvato. Aggiungi le tue armi o incantesimi d'attacco qui sopra.</p>`;
+  } else {
+    atkEl.innerHTML = state.attacks.map(a => `
+      <div class="feature-item">
+        <div class="inv-info">
+          <strong><span class="atk-pill-bonus">${fmtSign(Number(a.bonus) || 0)}</span>${a.name}</strong>
+          ${a.dmg ? `<small>Danno: ${a.dmg}</small>` : ''}
+        </div>
+        <div class="inv-controls">
+          <button class="btn-mini" data-atk-roll="${a.name}" data-atk-bonus="${a.bonus}" data-atk-dmg="${a.dmg || ''}" title="Tira per colpire">🎲</button>
+          <button class="btn-mini" data-atk-del="${a.id}" title="Rimuovi">🗑️</button>
+        </div>
+      </div>`).join('');
+
+    atkEl.querySelectorAll('[data-atk-roll]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const d20 = Math.floor(Math.random() * 20) + 1;
+        const bonus = Number(btn.dataset.atkBonus) || 0;
+        const dmg = btn.dataset.atkDmg ? ` • Danno: <strong>${btn.dataset.atkDmg}</strong>` : '';
+        const tag = d20 === 20 ? ' 🔥 CRITICO NATURALE!' : d20 === 1 ? ' 💀 FALLIMENTO CRITICO!' : '';
+        const banner = document.getElementById('atkRollBanner');
+        banner.classList.remove('hidden');
+        banner.innerHTML = `⚔️ <strong>${btn.dataset.atkRoll}:</strong> d20 (<strong>${d20}</strong>) ${fmtSign(bonus)} = <strong style="color:var(--gold); font-size:1.1rem;">${d20 + bonus}</strong>${tag}${dmg}`;
+      });
+    });
+
+    atkEl.querySelectorAll('[data-atk-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.attacks = state.attacks.filter(x => x.id !== btn.dataset.atkDel);
+        saveAndRender();
+      });
+    });
+  }
+
+  // 2. Lista Munizioni
+  if (!state.ammo.length) {
+    ammoEl.innerHTML = `<p class="muted">Nessuna munizione o carica tracciata.</p>`;
+  } else {
+    ammoEl.innerHTML = state.ammo.map(m => `
+      <div class="feature-item">
+        <div class="inv-info"><strong>${m.name}</strong></div>
+        <div class="inv-controls">
+          <button class="btn-mini" data-ammo-qty="${m.id}" data-delta="-1">-</button>
+          <span class="skill-rank-val">x${m.qty}</span>
+          <button class="btn-mini" data-ammo-qty="${m.id}" data-delta="1">+</button>
+          <button class="btn-mini" data-ammo-del="${m.id}" title="Rimuovi">🗑️</button>
+        </div>
+      </div>`).join('');
+
+    ammoEl.querySelectorAll('[data-ammo-qty]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = state.ammo.find(x => x.id === btn.dataset.ammoQty);
+        if (!item) return;
+        item.qty = Math.max(0, (Number(item.qty) || 0) + Number(btn.dataset.delta));
+        saveAndRender();
+      });
+    });
+
+    ammoEl.querySelectorAll('[data-ammo-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.ammo = state.ammo.filter(x => x.id !== btn.dataset.ammoDel);
+        saveAndRender();
+      });
+    });
+  }
+
+  // 3. Barra XP & Bio
+  const cur = Math.max(0, Number(state.xp.current) || 0);
+  const nxt = Math.max(1, Number(state.xp.next) || 300);
+  const pct = Math.min(100, Math.round((cur / nxt) * 100));
+
+  document.getElementById('xpCurrent').value = cur;
+  document.getElementById('xpNext').value = nxt;
+  document.getElementById('xpBarFill').style.width = `${pct}%`;
+  document.getElementById('xpPercentBadge').textContent = `${pct}%`;
+
+  document.getElementById('bioAlignment').value = state.bio.alignment || '';
+  document.getElementById('bioDeity').value = state.bio.deity || '';
+  document.getElementById('bioLanguages').value = state.bio.languages || '';
+  document.getElementById('bioAppearance').value = state.bio.appearance || '';
+}
+
 function renderSpellsAndGear() {
   const slots = getSpellSlots();
   const slotsEl = document.getElementById('spellSlotsContainer');
@@ -650,6 +752,7 @@ function saveAndRender() {
   renderSkills();
   renderInventory();
   renderFeats();
+  renderCombatAndBio();
   renderSpellsAndGear();
 }
 
@@ -876,6 +979,60 @@ document.getElementById('btnAddFeat')?.addEventListener('click', () => {
   nameEl.value = '';
   descEl.value = '';
   saveAndRender();
+});
+  document.getElementById('btnAddAtk')?.addEventListener('click', () => {
+  const nameEl = document.getElementById('atkNameInput');
+  const name = nameEl.value.trim();
+  if (!name) return;
+  if (!Array.isArray(state.attacks)) state.attacks = [];
+  state.attacks.push({
+    id: 'atk_' + Date.now(),
+    name,
+    bonus: Number(document.getElementById('atkBonusInput').value) || 0,
+    dmg: document.getElementById('atkDmgInput').value.trim()
+  });
+  nameEl.value = '';
+  document.getElementById('atkDmgInput').value = '';
+  saveAndRender();
+});
+
+document.getElementById('btnAddAmmo')?.addEventListener('click', () => {
+  const nameEl = document.getElementById('ammoNameInput');
+  const name = nameEl.value.trim();
+  if (!name) return;
+  if (!Array.isArray(state.ammo)) state.ammo = [];
+  state.ammo.push({
+    id: 'ammo_' + Date.now(),
+    name,
+    qty: Math.max(0, Number(document.getElementById('ammoQtyInput').value) || 0)
+  });
+  nameEl.value = '';
+  saveAndRender();
+});
+
+['xpCurrent', 'xpNext'].forEach(id => {
+  document.getElementById(id)?.addEventListener('input', () => {
+    if (!state.xp) state.xp = { current: 0, next: 300 };
+    state.xp.current = Math.max(0, Number(document.getElementById('xpCurrent').value) || 0);
+    state.xp.next = Math.max(1, Number(document.getElementById('xpNext').value) || 300);
+    const pct = Math.min(100, Math.round((state.xp.current / state.xp.next) * 100));
+    document.getElementById('xpBarFill').style.width = `${pct}%`;
+    document.getElementById('xpPercentBadge').textContent = `${pct}%`;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  });
+});
+
+[
+  ['bioAlignment', 'alignment'],
+  ['bioDeity', 'deity'],
+  ['bioLanguages', 'languages'],
+  ['bioAppearance', 'appearance']
+].forEach(([elId, key]) => {
+  document.getElementById(elId)?.addEventListener('input', e => {
+    if (!state.bio) state.bio = { alignment: '', deity: '', languages: '', appearance: '' };
+    state.bio[key] = e.target.value;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  });
 });
 }
 
