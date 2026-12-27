@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=5" />
+  <link rel="stylesheet" href="css/style.css?v=6" />
 </head>
 <body>
   <div class="app-shell">
@@ -299,9 +299,23 @@
               <div class="card-header">
                 <h3>Note & Equipaggiamento</h3>
               </div>
-              <textarea id="charNotes" rows="7" placeholder="Annota qui oro, oggetti magici, alleati, PNG o appunti di sessione..."></textarea>
+             <textarea id="charNotes" rows="7" placeholder="Annota qui oro, oggetti magici, alleati, PNG o appunti di sessione..."></textarea>
             </div>
           </div>
+        </div>
+
+        <!-- SEZIONE ABILITÀ (SKILLS) -->
+        <div class="card mt-16">
+          <div class="card-header">
+            <h3 id="skillsSectionTitle">Abilità (Skills)</h3>
+            <div class="header-right">
+              <button class="btn-secondary" id="btnFilterSkills">Mostra: Tutte</button>
+              <button class="btn-icon" data-info="skills">?</button>
+            </div>
+          </div>
+
+          <div id="skillRollBanner" class="info-banner hidden" style="margin-bottom:12px;"></div>
+          <div id="skillsGrid" class="skills-grid"></div>
         </div>
       </section>
 
