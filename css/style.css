@@ -722,6 +722,99 @@ input, select, textarea { width: 100%; min-width: 0; }
   .skills-grid { grid-template-columns: 1fr; }
 }
 
+/* === ZAINO, MONETE & PESO === */
+.badge-pill {
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--bg-sub);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+}
+.badge-pill.overweight {
+  border-color: #ff5c6c;
+  color: #ff5c6c;
+  background: rgba(255, 92, 108, 0.12);
+}
+
+.wallet-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.coin-box {
+  background: var(--bg-sub);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px;
+  text-align: center;
+}
+.coin-box label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.coin-pp label { color: #d8e6ff; }
+.coin-gp label { color: #f5c84c; }
+.coin-sp label { color: #c8cfd8; }
+.coin-cp label { color: #d98a5b; }
+.coin-box input {
+  text-align: center;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 6px 4px;
+}
+
+.inv-add-form {
+  display: grid;
+  grid-template-columns: 2fr 0.6fr 0.7fr 1.6fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.inv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.inv-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-sub);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.inv-info { min-width: 0; }
+.inv-info strong { display: block; font-size: 0.92rem; }
+.inv-info small { display: block; color: var(--muted); font-size: 0.78rem; }
+
+.inv-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.inv-weight-tag {
+  font-size: 0.76rem;
+  color: var(--muted);
+  min-width: 44px;
+  text-align: right;
+}
+
+@media (max-width: 720px) {
+  .wallet-grid { grid-template-columns: repeat(2, 1fr); }
+  .inv-add-form { grid-template-columns: 1fr 1fr; }
+  .inv-add-form #invItemName,
+  .inv-add-form #invItemNote,
+  .inv-add-form #btnAddInvItem { grid-column: 1 / -1; }
+}
+
 /* STILE ESPORTAZIONE PDF / STAMPA */
 @media print {
   body { background: #fff !important; color: #000 !important; }
