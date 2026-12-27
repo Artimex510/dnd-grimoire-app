@@ -16,8 +16,10 @@ let state = {
   conditions: [],
   concentration: false,
   inspiration: false,
+  skills: {},
   notes: ''
 };
+let showOnlyActiveSkills = false;
 
 // --- UTILITY MATEMATICHE ---
 const calcMod = score => Math.floor((score - 10) / 2);
@@ -348,6 +350,82 @@ function renderSheet() {
   });
 }
 
+function renderSkills() {
+  const grid = document.getElementById('skillsGrid');
+  if (!grid) return;
+  const is35 = state.edition === '3.5e';
+  const list = is35 ? SKILLS_35E : SKILLS_5E;
+  const { final } = getFinalStats();
+  const prof = getEdition().profByLevel(state.level);
+  if (!state.skills) state.skills = {};
+
+  document.getElementById('skillsSectionTitle').textContent =
+    is35 ? 'Abilità 3.5e (Gradi + Caratteristica)' : 'Abilità (Skills)';
+
+  const visible = showOnlyActiveSkills
+    ? list.filter(sk => (state.skills[sk.id] || 0) > 0)
+    : list;
+
+  if (!visible.length) {
+    grid.innerHTML = `<p class="muted">Nessuna abilità selezionata. Premi "Mostra: Tutte" per attivarne.</p>`;
+    return;
+  }
+
+  grid.innerHTML = visible.map(sk => {
+    const val = state.skills[sk.id] || 0;
+    const mod = calcMod(final[sk.stat]);
+    const total = is35 ? (mod + val) : (mod + (val * prof));
+    const statShort = STATS.find(s => s.key === sk.stat)?.short || sk.stat;
+
+    const controls = is35
+      ? `<button class="btn-mini" data-sk-rank="${sk.id}" data-delta="-1">-</button>
+         <span class="skill-rank-val" title="Gradi">${val}</span>
+         <button class="btn-mini" data-sk-rank="${sk.id}" data-delta="1">+</button>`
+      : `<button class="skill-prof-btn prof-${val}" data-sk-cycle="${sk.id}" title="Cicla Competenza">
+           ${val === 0 ? '○' : val === 1 ? '★' : '★★'}
+         </button>`;
+
+    return `
+      <div class="skill-row ${val > 0 ? 'active-skill' : ''}">
+        <div class="skill-left">
+          ${controls}
+          <span class="skill-name">${sk.name}<span class="skill-stat-tag">(${statShort})</span></span>
+        </div>
+        <div class="skill-right">
+          <span class="skill-total">${fmtSign(total)}</span>
+          <button class="btn-mini" data-sk-roll="${sk.name}" data-sk-tot="${total}" title="Tira d20">🎲</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  grid.querySelectorAll('[data-sk-cycle]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.skCycle;
+      state.skills[id] = ((state.skills[id] || 0) + 1) % 3;
+      saveAndRender();
+    });
+  });
+
+  grid.querySelectorAll('[data-sk-rank]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.skRank;
+      const d = Number(btn.dataset.delta);
+      state.skills[id] = Math.max(0, Math.min(state.level + 3, (state.skills[id] || 0) + d));
+      saveAndRender();
+    });
+  });
+
+  grid.querySelectorAll('[data-sk-roll]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const d20 = Math.floor(Math.random() * 20) + 1;
+      const tot = Number(btn.dataset.skTot);
+      const banner = document.getElementById('skillRollBanner');
+      banner.classList.remove('hidden');
+      banner.innerHTML = `🎲 <strong>${btn.dataset.skRoll}:</strong> d20 (<strong>${d20}</strong>) ${fmtSign(tot)} = <strong style="color:var(--gold); font-size:1.1rem;">${d20 + tot}</strong>`;
+    });
+  });
+}
+
 function renderSpellsAndGear() {
   const slots = getSpellSlots();
   const slotsEl = document.getElementById('spellSlotsContainer');
@@ -444,6 +522,7 @@ function saveAndRender() {
   renderPresets();
   renderStatsEditor();
   renderSheet();
+  renderSkills();
   renderSpellsAndGear();
 }
 
@@ -624,6 +703,11 @@ function bindEvents() {
 });
 document.getElementById('btnPrintPdf')?.addEventListener('click', () => {
   window.print();
+});
+  document.getElementById('btnFilterSkills')?.addEventListener('click', e => {
+  showOnlyActiveSkills = !showOnlyActiveSkills;
+  e.currentTarget.textContent = showOnlyActiveSkills ? 'Mostra: Solo Attive' : 'Mostra: Tutte';
+  renderSkills();
 });
 }
 
