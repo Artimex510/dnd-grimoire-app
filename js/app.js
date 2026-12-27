@@ -855,17 +855,31 @@ function bindEvents() {
     state.currentHp = Math.min(maxHp, (state.currentHp ?? 0) + 1);
     saveAndRender();
   });
-  document.getElementById('btnShortRest').addEventListener('click', () => {
+  document.getElementById('btnShortRest').addEventListener('click', e => {
     if (getClass().casterType === 'pact') state.usedSlots = {};
     const maxHp = calcMaxHP(getFinalStats().final);
-    state.currentHp = Math.min(maxHp, state.currentHp + Math.ceil(getClass().hitDie / 2));
+    const oldHp = state.currentHp ?? maxHp;
+    const heal = Math.ceil(getClass().hitDie / 2);
+    state.currentHp = Math.min(maxHp, oldHp + heal);
+    const gained = state.currentHp - oldHp;
     saveAndRender();
+
+    const btn = e.currentTarget;
+    const orig = btn.textContent;
+    btn.textContent = gained > 0 ? `✅ +${gained} PF!` : '✅ PF già al max!';
+    setTimeout(() => { btn.textContent = orig; }, 1800);
   });
-  document.getElementById('btnLongRest').addEventListener('click', () => {
+
+  document.getElementById('btnLongRest').addEventListener('click', e => {
     state.currentHp = calcMaxHP(getFinalStats().final);
     state.usedSlots = {};
     state.conditions = [];
     saveAndRender();
+
+    const btn = e.currentTarget;
+    const orig = btn.textContent;
+    btn.textContent = '✅ Tutto ripristinato!';
+    setTimeout(() => { btn.textContent = orig; }, 1800);
   });
 
   document.getElementById('chkConcentration').addEventListener('change', e => {
