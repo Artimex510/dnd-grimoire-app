@@ -22,6 +22,7 @@ let state = {
   { id: 'def1', name: 'Zaino da Esploratore', qty: 1, weight: 2.5, note: 'Razioni, giaciglio, otre' },
   { id: 'def2', name: 'Pozione di Guarigione', qty: 1, weight: 0.2, note: 'Recupera 2d4+2 PF' }
   ],
+  feats: [],
   notes: ''
 };
 let showOnlyActiveSkills = false;
@@ -491,6 +492,65 @@ function renderInventory() {
   });
 }
 
+function renderFeats() {
+  const classListEl = document.getElementById('classFeaturesList');
+  const featsListEl = document.getElementById('featsList');
+  if (!classListEl || !featsListEl) return;
+
+  // Popola i suggerimenti datalist una sola volta
+  const dl = document.getElementById('commonFeatsList');
+  if (dl && !dl.children.length) {
+    dl.innerHTML = COMMON_FEATS.map(f => `<option value="${f.name}"></option>`).join('');
+  }
+
+  // 1. Privilegi di classe fino al livello attuale (+ prossimo sblocco)
+  const allClsFeats = CLASS_FEATURES[state.classId] || [];
+  const unlocked = allClsFeats.filter(f => f.lvl <= state.level);
+  const nextLocked = allClsFeats.find(f => f.lvl > state.level);
+
+  let clsHtml = unlocked.map(f => `
+    <div class="feature-item">
+      <div class="inv-info">
+        <strong><span class="feat-badge-lvl">Liv. ${f.lvl}</span>${f.name}</strong>
+        <small>${f.desc}</small>
+      </div>
+    </div>`).join('');
+
+  if (nextLocked) {
+    clsHtml += `
+      <div class="feature-item locked-feature">
+        <div class="inv-info">
+          <strong><span class="feat-badge-lvl">Prossimo: Liv. ${nextLocked.lvl}</span>🔒 ${nextLocked.name}</strong>
+          <small>${nextLocked.desc}</small>
+        </div>
+      </div>`;
+  }
+  classListEl.innerHTML = clsHtml || `<p class="muted">Nessun privilegio predefinito per questa classe.</p>`;
+
+  // 2. Talenti scelti dal giocatore
+  if (!Array.isArray(state.feats)) state.feats = [];
+  if (!state.feats.length) {
+    featsListEl.innerHTML = `<p class="muted">Nessun talento aggiunto. Scegli dai suggerimenti o scrivine uno sopra.</p>`;
+    return;
+  }
+
+  featsListEl.innerHTML = state.feats.map(f => `
+    <div class="feature-item">
+      <div class="inv-info">
+        <strong>⭐ ${f.name}</strong>
+        ${f.desc ? `<small>${f.desc}</small>` : ''}
+      </div>
+      <button class="btn-mini" data-feat-del="${f.id}" title="Rimuovi">🗑️</button>
+    </div>`).join('');
+
+  featsListEl.querySelectorAll('[data-feat-del]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.feats = state.feats.filter(x => x.id !== btn.dataset.featDel);
+      saveAndRender();
+    });
+  });
+}
+
 function renderSpellsAndGear() {
   const slots = getSpellSlots();
   const slotsEl = document.getElementById('spellSlotsContainer');
@@ -589,6 +649,7 @@ function saveAndRender() {
   renderSheet();
   renderSkills();
   renderInventory();
+  renderFeats();
   renderSpellsAndGear();
 }
 
@@ -797,6 +858,23 @@ document.getElementById('btnAddInvItem')?.addEventListener('click', () => {
   });
   nameEl.value = '';
   document.getElementById('invItemNote').value = '';
+  saveAndRender();
+});
+  document.getElementById('featNameInput')?.addEventListener('change', e => {
+  const preset = COMMON_FEATS.find(f => f.name.toLowerCase() === e.target.value.trim().toLowerCase());
+  const descEl = document.getElementById('featDescInput');
+  if (preset && descEl && !descEl.value.trim()) descEl.value = preset.desc;
+});
+
+document.getElementById('btnAddFeat')?.addEventListener('click', () => {
+  const nameEl = document.getElementById('featNameInput');
+  const descEl = document.getElementById('featDescInput');
+  const name = nameEl.value.trim();
+  if (!name) return;
+  if (!Array.isArray(state.feats)) state.feats = [];
+  state.feats.push({ id: 'feat_' + Date.now(), name, desc: descEl.value.trim() });
+  nameEl.value = '';
+  descEl.value = '';
   saveAndRender();
 });
 }
