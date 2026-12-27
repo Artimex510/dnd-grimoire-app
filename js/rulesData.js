@@ -316,3 +316,62 @@ const INFO_GUIDES = {
   combat: { title: 'Gestione Combattimento', html: `<p>Attiva le Condizioni per ricordare subito eventuali Svantaggi al tavolo.</p>` },
   calculator: { title: 'Verifica Tiro', html: `<p>Inserisci il numero del dado fisico: l'app somma i modificatori reali della tua scheda per verificare il totale esatto.</p>` }
 };
+
+// === ABILITÀ (SKILLS) 5e / 5.5e / 4e ===
+const SKILLS_5E = [
+  { id: 'acrobatics', name: 'Acrobazia', stat: 'DEX' },
+  { id: 'animal', name: 'Addestrare Animali', stat: 'WIS' },
+  { id: 'arcana', name: 'Arcano', stat: 'INT' },
+  { id: 'athletics', name: 'Atletica', stat: 'STR' },
+  { id: 'stealth', name: 'Furtività', stat: 'DEX' },
+  { id: 'investigation', name: 'Indagare', stat: 'INT' },
+  { id: 'deception', name: 'Inganno', stat: 'CHA' },
+  { id: 'intimidation', name: 'Intimidire', stat: 'CHA' },
+  { id: 'performance', name: 'Intrattenere', stat: 'CHA' },
+  { id: 'insight', name: 'Intuizione', stat: 'WIS' },
+  { id: 'medicine', name: 'Medicina', stat: 'WIS' },
+  { id: 'nature', name: 'Natura', stat: 'INT' },
+  { id: 'perception', name: 'Percezione', stat: 'WIS' },
+  { id: 'persuasion', name: 'Persuasione', stat: 'CHA' },
+  { id: 'sleight', name: 'Rapidità di Mano', stat: 'DEX' },
+  { id: 'religion', name: 'Religione', stat: 'INT' },
+  { id: 'survival', name: 'Sopravvivenza', stat: 'WIS' },
+  { id: 'history', name: 'Storia', stat: 'INT' }
+];
+
+// === ABILITÀ (SKILLS) 3.5e (con Gradi) ===
+const SKILLS_35E = [
+  { id: 'appraise', name: 'Valutare', stat: 'INT' },
+  { id: 'balance', name: 'Equilibrio', stat: 'DEX' },
+  { id: 'bluff', name: 'Raggirare', stat: 'CHA' },
+  { id: 'climb', name: 'Scalare', stat: 'STR' },
+  { id: 'concentration', name: 'Concentrazione', stat: 'CON' },
+  { id: 'diplomacy', name: 'Diplomazia', stat: 'CHA' },
+  { id: 'disable', name: 'Disattivare Congegni', stat: 'INT' },
+  { id: 'escape', name: 'Artista della Fuga', stat: 'DEX' },
+  { id: 'gather', name: 'Raccogliere Informazioni', stat: 'CHA' },
+  { id: 'handle', name: 'Addestrare Animali', stat: 'CHA' },
+  { id: 'heal', name: 'Guarire', stat: 'WIS' },
+  { id: 'hide', name: 'Nascondersi', stat: 'DEX' },
+  { id: 'intimidate', name: 'Intimidire', stat: 'CHA' },
+  { id: 'jump', name: 'Saltare', stat: 'STR' },
+  { id: 'knowledge', name: 'Conoscenze (Arcane/Natura)', stat: 'INT' },
+  { id: 'listen', name: 'Ascoltare', stat: 'WIS' },
+  { id: 'movesilent', name: 'Muoversi Silenziosamente', stat: 'DEX' },
+  { id: 'openlock', name: 'Scassinare Serrature', stat: 'DEX' },
+  { id: 'ride', name: 'Cavalcare', stat: 'DEX' },
+  { id: 'search', name: 'Cercare', stat: 'INT' },
+  { id: 'sensemotive', name: 'Percepire Intenzioni', stat: 'WIS' },
+  { id: 'spellcraft', name: 'Sapienza Magica', stat: 'INT' },
+  { id: 'spot', name: 'Osservare', stat: 'WIS' },
+  { id: 'survival35', name: 'Sopravvivenza', stat: 'WIS' },
+  { id: 'tumble', name: 'Acrobazia', stat: 'DEX' }
+];
+
+INFO_GUIDES.skills = {
+  title: 'Come funzionano le Abilità (Skills)',
+  html: `
+    <p><strong>In D&D 5.5e / 5e / 4e:</strong> clicca sul cerchietto accanto all'abilità per passare da <em>Nessuna (○)</em> a <em>Competente (★ +Comp)</em> fino a <em>Maestria (★★ +2×Comp)</em>.</p>
+    <p><strong>In D&D 3.5e:</strong> usa i tasti <code>-</code> e <code>+</code> per assegnare i <strong>Gradi</strong> accumulati salendo di livello (il totale somma automaticamente Gradi + Modificatore).</p>
+    <p>Clicca su <strong>🎲</strong> accanto a qualsiasi abilità per tirare subito <code>1d20 + Totale</code>.</p>`
+};
