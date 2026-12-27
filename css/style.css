@@ -456,19 +456,19 @@ input:focus, select:focus, textarea:focus {
 }
 
 /* === FIX IMMAGINI, LUMINOSITÀ & OTTIMIZZAZIONE SMARTPHONE === */
-html {
-  overscroll-behavior-y: none;
-}
-
-body {
-  overflow-x: clip;
-  width: 100%;
-  overscroll-behavior-y: none;
+html, body {
+  overscroll-behavior-y: contain;
+  margin: 0;
+  padding: 0;
 }
 
 body {
   background: linear-gradient(rgba(15, 13, 19, 0.30), rgba(15, 13, 19, 0.50)),
-              url('../assets/bg-tavern.png') center/cover fixed !important;
+              url('../assets/bg-tavern.png') center top / cover no-repeat !important;
+}
+
+.app-shell {
+  overflow-x: clip;
 }
 
 .card {
