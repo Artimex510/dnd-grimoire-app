@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=10" />
+  <link rel="stylesheet" href="css/style.css?v=11" />
 </head>
 <body>
   <div class="app-shell">
@@ -446,14 +446,17 @@
           <div class="card-header">
             <h3>📖 Grimorio & Magie Preparate</h3>
             <div class="grimoire-tabs">
-              <button class="btn-mini active-tab-btn" id="btnGrimPrepared">✨ Preparate</button>
-              <button class="btn-mini" id="btnGrimAll">📚 Grimorio</button>
+            <button class="btn-tab-pill active-tab-btn" id="btnGrimPrepared">✨ Preparate</button>
+            <button class="btn-tab-pill" id="btnGrimAll">📚 Grimorio</button>
             </div>
           </div>
 
           <div id="spellCastBanner" class="info-banner hidden" style="margin-bottom:10px;"></div>
 
           <div class="grim-add-form">
+            <select id="grimCatalogSelect">
+            <option value="">📖 Scegli magia dal catalogo di classe...</option>
+            </select>
             <input type="text" id="grimSpellName" placeholder="Nome magia (es. Palla di Fuoco, Cura Ferite...)" />
             <select id="grimSpellLvl" title="Livello incantesimo">
               <option value="0">Liv. 0 (Trucchetto)</option>
@@ -521,6 +524,9 @@
 
           <!-- AGGIUNGI OGGETTO -->
           <div class="inv-add-form mt-16">
+            <select id="invCatalogSelect">
+            <option value="">🎒 Scegli dal catalogo equipaggiamento...</option>
+            </select>
             <input type="text" id="invItemName" placeholder="Oggetto (es. Pozione di Cura, Torcia, Pergamena...)" />
             <input type="number" id="invItemQty" min="1" value="1" placeholder="Qtà" title="Quantità" />
             <input type="number" id="invItemWeight" min="0" step="0.1" value="0.5" placeholder="Kg" title="Peso singolo (kg)" />
@@ -609,6 +615,7 @@
   </div>
 
   <script src="js/rulesData.js"></script>
+  <script src="js/catalogData.js"></script>
   <script src="js/app.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
