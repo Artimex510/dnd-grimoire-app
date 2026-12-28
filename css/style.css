@@ -922,6 +922,70 @@ input, select, textarea { width: 100%; min-width: 0; }
   }
 }
 
+/* === RESISTENZE ELEMENTALI & GRIMORIO === */
+.res-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.res-box {
+  background: var(--bg-sub);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px;
+  text-align: center;
+}
+.res-box label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.res-box input {
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 5px 4px;
+}
+
+.grimoire-tabs {
+  display: flex;
+  gap: 6px;
+}
+.active-tab-btn {
+  background: var(--gold-soft) !important;
+  border-color: var(--gold) !important;
+  color: var(--gold) !important;
+}
+
+.grim-add-form {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1.6fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.grim-lvl-header {
+  font-family: 'Cinzel', serif;
+  font-size: 0.82rem;
+  color: var(--gold);
+  margin: 8px 0 2px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--border);
+}
+
+.btn-prep-toggle.is-prep {
+  background: var(--gold-soft);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+@media (max-width: 720px) {
+  .res-grid { grid-template-columns: repeat(2, 1fr); }
+  .grim-add-form { grid-template-columns: 1fr; }
+}
+
 /* STILE ESPORTAZIONE PDF / STAMPA */
 @media print {
   body { background: #fff !important; color: #000 !important; }
