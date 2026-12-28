@@ -447,6 +447,16 @@ function renderInventory() {
   const listEl = document.getElementById('inventoryList');
   if (!listEl) return;
 
+  const gearSel = document.getElementById('invCatalogSelect');
+if (gearSel && gearSel.options.length <= 1 && typeof GEAR_CATALOG !== 'undefined') {
+  GEAR_CATALOG.forEach((g, idx) => {
+    const opt = document.createElement('option');
+    opt.value = idx;
+    opt.textContent = `${g.name} (${g.weight} kg)`;
+    gearSel.appendChild(opt);
+  });
+}
+
   if (!state.coins) state.coins = { pp: 0, gp: 0, sp: 0, cp: 0 };
   if (!Array.isArray(state.inventory)) state.inventory = [];
 
@@ -676,6 +686,16 @@ function renderResistances() {
 function renderGrimoire() {
   const listEl = document.getElementById('grimoireList');
   if (!listEl) return;
+  const spSel = document.getElementById('grimCatalogSelect');
+if (spSel && typeof SPELL_CATALOG !== 'undefined') {
+  const classSpells = SPELL_CATALOG.filter(s => s.classes.includes(state.classId));
+  const pool = classSpells.length ? classSpells : SPELL_CATALOG;
+  spSel.innerHTML = `<option value="">📖 Scegli magia (${classSpells.length ? getClass().name : 'Tutte'})...</option>` +
+    pool.map(s => {
+      const realIdx = SPELL_CATALOG.indexOf(s);
+      return `<option value="${realIdx}">[Liv. ${s.lvl}] ${s.name}</option>`;
+    }).join('');
+}
   if (!Array.isArray(state.grimoire)) state.grimoire = [];
 
   document.getElementById('btnGrimPrepared')?.classList.toggle('active-tab-btn', grimoireViewMode === 'prepared');
@@ -1200,6 +1220,27 @@ document.getElementById('btnAddGrimSpell')?.addEventListener('click', () => {
   nameEl.value = '';
   document.getElementById('grimSpellNote').value = '';
   saveAndRender();
+});
+  document.getElementById('grimCatalogSelect')?.addEventListener('change', e => {
+  if (e.target.value === '' || typeof SPELL_CATALOG === 'undefined') return;
+  const sp = SPELL_CATALOG[Number(e.target.value)];
+  if (sp) {
+    document.getElementById('grimSpellName').value = sp.name;
+    document.getElementById('grimSpellLvl').value = sp.lvl;
+    document.getElementById('grimSpellNote').value = sp.note;
+  }
+  e.target.value = '';
+});
+
+document.getElementById('invCatalogSelect')?.addEventListener('change', e => {
+  if (e.target.value === '' || typeof GEAR_CATALOG === 'undefined') return;
+  const g = GEAR_CATALOG[Number(e.target.value)];
+  if (g) {
+    document.getElementById('invItemName').value = g.name;
+    document.getElementById('invItemWeight').value = g.weight;
+    document.getElementById('invItemNote').value = g.note;
+  }
+  e.target.value = '';
 });
 }
 
