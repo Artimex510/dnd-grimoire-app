@@ -986,6 +986,33 @@ input, select, textarea { width: 100%; min-width: 0; }
   .grim-add-form { grid-template-columns: 1fr; }
 }
 
+/* === FIX PULSANTI GRIMORIO & CATALOGHI === */
+.card-header {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.grimoire-tabs {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+.btn-tab-pill {
+  flex: 1;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-sub);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  white-space: nowrap;
+  text-align: center;
+}
+#grimCatalogSelect, #invCatalogSelect {
+  grid-column: 1 / -1;
+}
+
 /* STILE ESPORTAZIONE PDF / STAMPA */
 @media print {
   body { background: #fff !important; color: #000 !important; }
