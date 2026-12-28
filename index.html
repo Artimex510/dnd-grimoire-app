@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=9" />
+  <link rel="stylesheet" href="css/style.css?v=10" />
 </head>
 <body>
   <div class="app-shell">
@@ -308,6 +308,24 @@
           </div>
         </div>
 
+        <!-- SEZIONE RESISTENZE ELEMENTALI & DIFESE SPECIALI -->
+        <div class="card mt-16">
+          <div class="card-header">
+            <h3>🛡️ Resistenze Elementali & Difese</h3>
+            <span class="muted" style="font-size:0.78rem;">Es. 0, 5, Res, Imm</span>
+          </div>
+          <div class="res-grid">
+            <div class="res-box"><label for="resFire">🔥 Fuoco</label><input type="text" id="resFire" placeholder="0" /></div>
+            <div class="res-box"><label for="resCold">❄️ Freddo</label><input type="text" id="resCold" placeholder="0" /></div>
+            <div class="res-box"><label for="resAcid">🧪 Acido</label><input type="text" id="resAcid" placeholder="0" /></div>
+            <div class="res-box"><label for="resElec">⚡ Elettr.</label><input type="text" id="resElec" placeholder="0" /></div>
+            <div class="res-box"><label for="resSonic">🔊 Sonoro</label><input type="text" id="resSonic" placeholder="0" /></div>
+            <div class="res-box"><label for="resPoison">☠️ Veleno</label><input type="text" id="resPoison" placeholder="0" /></div>
+            <div class="res-box"><label for="resSR">✨ RI / SR</label><input type="text" id="resSR" placeholder="0" /></div>
+            <div class="res-box"><label for="resDR">🪨 RD / DR</label><input type="text" id="resDR" placeholder="-" /></div>
+          </div>
+        </div>
+
         <!-- SEZIONE ATTACCHI RAPIDI & MUNIZIONI -->
         <div class="card mt-16">
           <div class="card-header">
@@ -422,6 +440,39 @@
             <p class="muted">Clicca sulle sfere per segnare gli slot spesi durante la sessione:</p>
             <div id="spellSlotsContainer" class="slots-container"></div>
           </div>
+
+          <!-- SEZIONE GRIMORIO & MAGIE PREPARATE -->
+        <div class="card mt-16">
+          <div class="card-header">
+            <h3>📖 Grimorio & Magie Preparate</h3>
+            <div class="grimoire-tabs">
+              <button class="btn-mini active-tab-btn" id="btnGrimPrepared">✨ Preparate</button>
+              <button class="btn-mini" id="btnGrimAll">📚 Grimorio</button>
+            </div>
+          </div>
+
+          <div id="spellCastBanner" class="info-banner hidden" style="margin-bottom:10px;"></div>
+
+          <div class="grim-add-form">
+            <input type="text" id="grimSpellName" placeholder="Nome magia (es. Palla di Fuoco, Cura Ferite...)" />
+            <select id="grimSpellLvl" title="Livello incantesimo">
+              <option value="0">Liv. 0 (Trucchetto)</option>
+              <option value="1">Liv. 1°</option>
+              <option value="2">Liv. 2°</option>
+              <option value="3">Liv. 3°</option>
+              <option value="4">Liv. 4°</option>
+              <option value="5">Liv. 5°</option>
+              <option value="6">Liv. 6°</option>
+              <option value="7">Liv. 7°</option>
+              <option value="8">Liv. 8°</option>
+              <option value="9">Liv. 9°</option>
+            </select>
+            <input type="text" id="grimSpellNote" placeholder="Effetto / Danni / CD (opzionale)" />
+            <button class="btn-gold" id="btnAddGrimSpell">+ Grimorio</button>
+          </div>
+
+          <div id="grimoireList" class="features-list mt-12"></div>
+        </div>
 
           <!-- EQUIPAGGIAMENTO CONSIGLIATO -->
           <div class="card">
