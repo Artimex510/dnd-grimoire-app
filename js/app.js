@@ -31,9 +31,12 @@ let state = {
   ],
   xp: { current: 0, next: 300 },
   bio: { alignment: '', deity: '', languages: 'Comune', appearance: '' },
+  resistances: { fire: '', cold: '', acid: '', elec: '', sonic: '', poison: '', sr: '', dr: '' },
+grimoire: [],
   notes: ''
 };
 let showOnlyActiveSkills = false;
+let grimoireViewMode = 'prepared'; // 'prepared' | 'all'
 
 // --- UTILITY MATEMATICHE ---
 const calcMod = score => Math.floor((score - 10) / 2);
@@ -658,6 +661,107 @@ function renderCombatAndBio() {
   document.getElementById('bioAppearance').value = state.bio.appearance || '';
 }
 
+function renderResistances() {
+  if (!state.resistances) state.resistances = { fire: '', cold: '', acid: '', elec: '', sonic: '', poison: '', sr: '', dr: '' };
+  const map = [
+    ['resFire', 'fire'], ['resCold', 'cold'], ['resAcid', 'acid'], ['resElec', 'elec'],
+    ['resSonic', 'sonic'], ['resPoison', 'poison'], ['resSR', 'sr'], ['resDR', 'dr']
+  ];
+  map.forEach(([id, key]) => {
+    const el = document.getElementById(id);
+    if (el) el.value = state.resistances[key] || '';
+  });
+}
+
+function renderGrimoire() {
+  const listEl = document.getElementById('grimoireList');
+  if (!listEl) return;
+  if (!Array.isArray(state.grimoire)) state.grimoire = [];
+
+  document.getElementById('btnGrimPrepared')?.classList.toggle('active-tab-btn', grimoireViewMode === 'prepared');
+  document.getElementById('btnGrimAll')?.classList.toggle('active-tab-btn', grimoireViewMode === 'all');
+
+  const items = grimoireViewMode === 'prepared'
+    ? state.grimoire.filter(sp => sp.prepared || sp.lvl === 0)
+    : state.grimoire;
+
+  if (!items.length) {
+    listEl.innerHTML = grimoireViewMode === 'prepared'
+      ? `<p class="muted">Nessuna magia preparata. Passa a <strong>📚 Grimorio</strong> per aggiungerne e attivare la stella ⭐.</p>`
+      : `<p class="muted">Il grimorio è vuoto. Aggiungi qui sopra le magie che conosci.</p>`;
+    return;
+  }
+
+  const sorted = [...items].sort((a, b) => a.lvl - b.lvl || a.name.localeCompare(b.name));
+  let html = '';
+  let lastLvl = -1;
+
+  sorted.forEach(sp => {
+    if (sp.lvl !== lastLvl) {
+      lastLvl = sp.lvl;
+      html += `<div class="grim-lvl-header">${sp.lvl === 0 ? 'Trucchetti (Liv. 0)' : `Incantesimi di ${sp.lvl}° Livello`}</div>`;
+    }
+    const prepClass = sp.prepared ? 'is-prep' : '';
+    const castBtn = sp.lvl > 0
+      ? `<button class="btn-mini" data-grim-cast="${sp.id}" title="Lancia (consuma 1 slot)">⚡</button>`
+      : '';
+    html += `
+      <div class="feature-item">
+        <div class="inv-info">
+          <strong>${sp.name}</strong>
+          ${sp.note ? `<small>${sp.note}</small>` : ''}
+        </div>
+        <div class="inv-controls">
+          ${castBtn}
+          <button class="btn-mini btn-prep-toggle ${prepClass}" data-grim-prep="${sp.id}" title="Prepara / Togli">${sp.prepared ? '★' : '☆'}</button>
+          <button class="btn-mini" data-grim-del="${sp.id}" title="Rimuovi">🗑️</button>
+        </div>
+      </div>`;
+  });
+
+  listEl.innerHTML = html;
+
+  listEl.querySelectorAll('[data-grim-prep]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sp = state.grimoire.find(x => x.id === btn.dataset.grimPrep);
+      if (!sp) return;
+      sp.prepared = !sp.prepared;
+      saveAndRender();
+    });
+  });
+
+  listEl.querySelectorAll('[data-grim-cast]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sp = state.grimoire.find(x => x.id === btn.dataset.grimCast);
+      if (!sp) return;
+      const slots = getSpellSlots();
+      const slotObj = slots.find(s => s.level === sp.lvl) || slots.find(s => s.pact);
+      const banner = document.getElementById('spellCastBanner');
+      banner.classList.remove('hidden');
+
+      if (!slotObj) {
+        banner.innerHTML = `⚠️ Nessuno slot di livello ${sp.lvl}° disponibile per <strong>${sp.name}</strong>.`;
+        return;
+      }
+      const used = state.usedSlots[slotObj.level] || 0;
+      if (used >= slotObj.total) {
+        banner.innerHTML = `❌ Slot di livello ${slotObj.level}° esauriti! Fai un Riposo per ricaricarli.`;
+        return;
+      }
+      state.usedSlots[slotObj.level] = used + 1;
+      banner.innerHTML = `✨ Hai lanciato <strong>${sp.name}</strong>! (Slot Liv. ${slotObj.level}°: ${used + 1}/${slotObj.total} usati)`;
+      saveAndRender();
+    });
+  });
+
+  listEl.querySelectorAll('[data-grim-del]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.grimoire = state.grimoire.filter(x => x.id !== btn.dataset.grimDel);
+      saveAndRender();
+    });
+  });
+}
+
 function renderSpellsAndGear() {
   const slots = getSpellSlots();
   const slotsEl = document.getElementById('spellSlotsContainer');
@@ -758,6 +862,8 @@ function saveAndRender() {
   renderInventory();
   renderFeats();
   renderCombatAndBio();
+  renderResistances();
+  renderGrimoire();
   renderSpellsAndGear();
 }
 
@@ -1057,6 +1163,43 @@ document.getElementById('btnAddAmmo')?.addEventListener('click', () => {
     state.bio[key] = e.target.value;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   });
+});
+  [
+  ['resFire', 'fire'], ['resCold', 'cold'], ['resAcid', 'acid'], ['resElec', 'elec'],
+  ['resSonic', 'sonic'], ['resPoison', 'poison'], ['resSR', 'sr'], ['resDR', 'dr']
+].forEach(([elId, key]) => {
+  document.getElementById(elId)?.addEventListener('input', e => {
+    if (!state.resistances) state.resistances = {};
+    state.resistances[key] = e.target.value;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  });
+});
+
+document.getElementById('btnGrimPrepared')?.addEventListener('click', () => {
+  grimoireViewMode = 'prepared';
+  renderGrimoire();
+});
+document.getElementById('btnGrimAll')?.addEventListener('click', () => {
+  grimoireViewMode = 'all';
+  renderGrimoire();
+});
+
+document.getElementById('btnAddGrimSpell')?.addEventListener('click', () => {
+  const nameEl = document.getElementById('grimSpellName');
+  const name = nameEl.value.trim();
+  if (!name) return;
+  if (!Array.isArray(state.grimoire)) state.grimoire = [];
+  const lvl = Number(document.getElementById('grimSpellLvl').value) || 0;
+  state.grimoire.push({
+    id: 'sp_' + Date.now(),
+    name,
+    lvl,
+    note: document.getElementById('grimSpellNote').value.trim(),
+    prepared: true
+  });
+  nameEl.value = '';
+  document.getElementById('grimSpellNote').value = '';
+  saveAndRender();
 });
 }
 
