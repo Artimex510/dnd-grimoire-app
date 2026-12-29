@@ -1013,6 +1013,23 @@ input, select, textarea { width: 100%; min-width: 0; }
   grid-column: 1 / -1;
 }
 
+/* === EVIDENZIAZIONE RESISTENZE AUTOMATICHE === */
+.res-box.has-auto {
+  border-color: var(--gold);
+  background: rgba(212, 175, 55, 0.08);
+}
+.res-auto-tag {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--gold);
+  background: var(--gold-soft);
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  padding: 1px 5px;
+  margin-bottom: 4px;
+}
+
 /* STILE ESPORTAZIONE PDF / STAMPA */
 @media print {
   body { background: #fff !important; color: #000 !important; }
