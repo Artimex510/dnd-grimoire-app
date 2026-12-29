@@ -1181,9 +1181,14 @@ input, select, textarea { width: 100%; min-width: 0; }
 /* Tasto Bestiario a tutta larghezza sotto gli altri 4 */
 .nav-btn[data-tab="bestiary"] {
   grid-column: 1 / -1;
-  background-image: linear-gradient(rgba(15, 13, 19, 0.55), rgba(15, 13, 19, 0.75)), url('../assets/btn-bestiary.png');
+  min-height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-image: linear-gradient(rgba(15, 13, 19, 0.15), rgba(15, 13, 19, 0.30)), url('../assets/btn-bestiary.png');
   background-size: cover;
-  background-position: center;
+  background-position: center 35%;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
 }
 
 /* STILE ESPORTAZIONE PDF / STAMPA */
