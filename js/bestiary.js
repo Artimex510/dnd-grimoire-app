@@ -1,9 +1,27 @@
-// === BESTIARIO MOSTRI (Open5e API + Immagini D&D 5e API + Traduttore IT) ===
+// === BESTIARIO MOSTRI (Open5e Completo + Custom + Immagini + Traduttore IT) ===
 let bestiaryData = [];
 let bestiaryLoaded = false;
 let bestiaryLimit = 60;
+let currentMonster = null;
+let currentMonsterLang = 'en';
+
 const CUSTOM_MONSTERS_KEY = 'dnd_grimoire_custom_monsters_v1';
 let customMonsters = [];
+
+const TYPE_IT = {
+  aberration: 'Aberrazione', beast: 'Bestia', celestial: 'Celestiale',
+  construct: 'Costrutto', dragon: 'Drago', elemental: 'Elementale',
+  fey: 'Folletto', fiend: 'Immondo', giant: 'Gigante',
+  humanoid: 'Umanoide', monstrosity: 'Mostruosità', ooze: 'Melma',
+  plant: 'Pianta', undead: 'Non Morto'
+};
+
+const TYPE_ICON = {
+  aberration: '👁️', beast: '🐺', celestial: '👼', construct: '🗿',
+  dragon: '🐉', elemental: '🔥', fey: '🧚', fiend: '😈',
+  giant: '🏔️', humanoid: '⚔️', monstrosity: '🦂', ooze: '🟢',
+  plant: '🌿', undead: '💀'
+};
 
 function loadCustomMonsters() {
   try {
@@ -21,23 +39,6 @@ function saveCustomMonsters() {
 function getAllMonsters() {
   return [...customMonsters, ...bestiaryData].sort((a, b) => a.name.localeCompare(b.name));
 }
-let currentMonster = null;
-let currentMonsterLang = 'en';
-
-const TYPE_IT = {
-  aberration: 'Aberrazione', beast: 'Bestia', celestial: 'Celestiale',
-  construct: 'Costrutto', dragon: 'Drago', elemental: 'Elementale',
-  fey: 'Folletto', fiend: 'Immondo', giant: 'Gigante',
-  humanoid: 'Umanoide', monstrosity: 'Mostruosità', ooze: 'Melma',
-  plant: 'Pianta', undead: 'Non Morto'
-};
-
-const TYPE_ICON = {
-  aberration: '👁️', beast: '🐺', celestial: '👼', construct: '🗿',
-  dragon: '🐉', elemental: '🔥', fey: '🧚', fiend: '😈',
-  giant: '🏔️', humanoid: '⚔️', monstrosity: '🦂', ooze: '🟢',
-  plant: '🌿', undead: '💀'
-};
 
 async function loadBestiary() {
   if (bestiaryLoaded) return;
@@ -61,7 +62,8 @@ async function loadBestiary() {
     bestiaryLoaded = true;
     renderBestiaryList(true);
   } catch (err) {
-    if (statusEl) statusEl.textContent = '⚠️ Impossibile caricare il Bestiario. Verifica la connessione internet.';
+    if (statusEl) statusEl.textContent = '⚠️ Impossibile caricare il Bestiario online (i tuoi mostri Custom restano visibili).';
+    renderBestiaryList(true);
   }
 }
 
@@ -69,7 +71,7 @@ function getMonsterImgUrl(slug) {
   return `https://www.dnd5eapi.co/api/images/monsters/${slug}.png`;
 }
 
-// --- TRADUTTORE GOOGLE INVISIBILE (senza barre o widget) ---
+// --- TRADUTTORE GOOGLE INVISIBILE ---
 async function gTranslateSingle(text) {
   if (!text || !text.trim()) return text;
   const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=it&dt=t&q=${encodeURIComponent(text)}`;
@@ -87,7 +89,6 @@ async function translateBatchToIt(strings) {
     else results[i] = s || '';
   });
 
-  // Raggruppa in blocchi da max ~1200 caratteri per fare pochissime chiamate
   const batches = [];
   let current = [];
   let len = 0;
@@ -113,7 +114,6 @@ async function translateBatchToIt(strings) {
     if (parts.length === batch.length) {
       batch.forEach((b, idx) => { results[b.i] = parts[idx].trim(); });
     } else {
-      // Fallback singolo se il separatore venisse alterato
       for (const b of batch) {
         results[b.i] = await gTranslateSingle(b.text);
       }
@@ -280,11 +280,11 @@ function renderMonsterModalContent(m, isIt) {
 
   bodyEl.innerHTML = `
     <div class="monster-translate-bar" style="gap:8px;">
-  ${m.isCustom ? `<button class="btn-del-custom" id="btnDeleteCustomMonster">🗑️ Elimina</button>` : ''}
-  <button class="btn-translate-monster" id="btnTranslateMonster">
-    ${isIt ? '🇬🇧 Mostra Originale (EN)' : '🇮🇹 Traduci in Italiano'}
-  </button>
-</div>
+      ${m.isCustom ? `<button class="btn-del-custom" id="btnDeleteCustomMonster">🗑️ Elimina</button>` : ''}
+      <button class="btn-translate-monster" id="btnTranslateMonster">
+        ${isIt ? '🇬🇧 Mostra Originale (EN)' : '🇮🇹 Traduci in Italiano'}
+      </button>
+    </div>
 
     <div class="monster-modal-hero">
       <img src="${imgUrl}" alt="${m.name}" onerror="this.style.display='none'" />
@@ -321,7 +321,7 @@ function renderMonsterModalContent(m, isIt) {
     ${actionsHtml ? `<h4 class="sub-section-title mt-12">⚔️ Azioni</h4>${actionsHtml}` : ''}
   `;
 
- document.getElementById('btnTranslateMonster')?.addEventListener('click', async e => {
+  document.getElementById('btnTranslateMonster')?.addEventListener('click', async e => {
     if (!currentMonster) return;
     const btn = e.currentTarget;
     if (currentMonsterLang === 'it') {
@@ -355,7 +355,6 @@ function openMonsterModal(m) {
   const bodyEl = document.getElementById('monsterModalBody');
   if (!modal || !bodyEl) return;
 
-  // Assicura che il modale sia figlio diretto di body (sempre centrato sullo schermo)
   if (modal.parentElement !== document.body) {
     document.body.appendChild(modal);
   }
@@ -375,7 +374,7 @@ function closeMonsterModal() {
   document.body.style.overflow = '';
 }
 
-// Inizializza eventi del Bestiario
+// --- INIZIALIZZAZIONE ---
 document.addEventListener('DOMContentLoaded', () => {
   const modal = document.getElementById('monsterModal');
   if (modal && modal.parentElement !== document.body) {
@@ -383,8 +382,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   ['bestSearch', 'bestCrFilter', 'bestTypeFilter', 'bestTraitFilter'].forEach(id => {
-    document.getElementById(id)?.addEventListener('input', renderBestiaryList);
-    document.getElementById(id)?.addEventListener('change', renderBestiaryList);
+    document.getElementById(id)?.addEventListener('input', () => renderBestiaryList(true));
+    document.getElementById(id)?.addEventListener('change', () => renderBestiaryList(true));
   });
 
   document.getElementById('btnCloseMonsterModal')?.addEventListener('click', closeMonsterModal);
@@ -392,10 +391,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.target.id === 'monsterModal') closeMonsterModal();
   });
 
-  // Carica i mostri la prima volta che apri la Tab Bestiario
   document.querySelector('[data-tab="bestiary"]')?.addEventListener('click', loadBestiary);
 
-  // --- MOSTRI PERSONALIZZATI ---
   loadCustomMonsters();
 
   const cmPanel = document.getElementById('customMonsterPanel');
@@ -446,8 +443,4 @@ document.addEventListener('DOMContentLoaded', () => {
     cmPanel?.classList.add('hidden');
     renderBestiaryList(true);
   });
-});
-
-  // Carica i mostri la prima volta che apri la Tab Bestiario
-  document.querySelector('[data-tab="bestiary"]')?.addEventListener('click', loadBestiary);
 });
