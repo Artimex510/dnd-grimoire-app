@@ -671,15 +671,107 @@ function renderCombatAndBio() {
   document.getElementById('bioAppearance').value = state.bio.appearance || '';
 }
 
+function getAutoResistances() {
+  const is35 = state.edition === '3.5e';
+  const r = state.raceId;
+  const c = state.classId;
+  const lvl = Number(state.level) || 1;
+  const auto = {};
+  const sources = [];
+
+  // 1. Resistenze da Razza
+  if (r === 'dwarf') {
+    auto.poison = is35 ? '+2 TS' : 'Res';
+    sources.push(`Nano (Veleno: ${auto.poison})`);
+  } else if (r === 'tiefling') {
+    if (is35) {
+      auto.fire = '5'; auto.cold = '5'; auto.elec = '5';
+      sources.push('Tiefling (Fuoco/Freddo/Elettr. 5)');
+    } else {
+      auto.fire = 'Res';
+      sources.push('Tiefling (Fuoco: Res)');
+    }
+  } else if (r === 'dragonborn') {
+    auto.fire = is35 ? '5' : 'Res';
+    sources.push(`Dragonide (Elemento: ${auto.fire})`);
+  }
+
+  // 2. Resistenze da Classe & Livello
+  if (c === 'barbarian') {
+    if (is35 && lvl >= 7) {
+      const drVal = Math.floor((lvl - 4) / 3);
+      auto.dr = `${drVal}/-`;
+      sources.push(`Barbaro Liv.${lvl} (RD ${auto.dr})`);
+    } else if (!is35) {
+      auto.dr = 'Ira: Res Fisico';
+      sources.push('Barbaro (In Ira: Res danni fisici)');
+    }
+  }
+
+  if (c === 'monk') {
+    if (is35 && lvl >= 11) {
+      auto.poison = 'Imm';
+      sources.push('Monaco Liv.11+ (Imm. Veleno)');
+    } else if (!is35 && lvl >= 10) {
+      auto.poison = 'Imm';
+      sources.push('Monaco Liv.10+ (Imm. Veleno)');
+    }
+    if (is35 && lvl >= 13) {
+      auto.sr = String(lvl + 10);
+      sources.push(`Monaco Liv.${lvl} (RI ${auto.sr})`);
+    }
+  }
+
+  if (c === 'druid' && is35 && lvl >= 9) {
+    auto.poison = 'Imm';
+    sources.push('Druido Liv.9+ (Imm. Veleno)');
+  }
+
+  return { auto, sources };
+}
+
 function renderResistances() {
-  if (!state.resistances) state.resistances = { fire: '', cold: '', acid: '', elec: '', sonic: '', poison: '', sr: '', dr: '' };
+  if (!state.resistances) {
+    state.resistances = { fire: '', cold: '', acid: '', elec: '', sonic: '', poison: '', sr: '', dr: '' };
+  }
+
+  const { auto, sources } = getAutoResistances();
+  const banner = document.getElementById('autoResBanner');
+  if (banner) {
+    if (sources.length) {
+      banner.classList.remove('hidden');
+      banner.innerHTML = `🛡️ <strong>Base automatica (${state.edition}):</strong> ${sources.join(' • ')}. <small>Usa i campi sotto per anelli, pozioni o bonus extra.</small>`;
+    } else {
+      banner.classList.add('hidden');
+    }
+  }
+
   const map = [
     ['resFire', 'fire'], ['resCold', 'cold'], ['resAcid', 'acid'], ['resElec', 'elec'],
     ['resSonic', 'sonic'], ['resPoison', 'poison'], ['resSR', 'sr'], ['resDR', 'dr']
   ];
+
   map.forEach(([id, key]) => {
-    const el = document.getElementById(id);
-    if (el) el.value = state.resistances[key] || '';
+    const input = document.getElementById(id);
+    if (!input) return;
+    const box = input.closest('.res-box');
+    const baseVal = auto[key] || '';
+
+    // Rimuove eventuale vecchio badge prima di rigenerarlo
+    box.querySelector('.res-auto-tag')?.remove();
+    box.classList.toggle('has-auto', Boolean(baseVal));
+
+    if (baseVal) {
+      const tag = document.createElement('div');
+      tag.className = 'res-auto-tag';
+      tag.textContent = `Base: ${baseVal}`;
+      input.before(tag);
+      input.placeholder = '+ Extra (es. Anello)';
+    } else {
+      input.placeholder = key === 'dr' ? '-' : '0';
+    }
+
+    input.value = state.resistances[key] || '';
   });
 }
 
