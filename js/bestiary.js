@@ -1,6 +1,26 @@
 // === BESTIARIO MOSTRI (Open5e API + Immagini D&D 5e API + Traduttore IT) ===
 let bestiaryData = [];
 let bestiaryLoaded = false;
+let bestiaryLimit = 60;
+const CUSTOM_MONSTERS_KEY = 'dnd_grimoire_custom_monsters_v1';
+let customMonsters = [];
+
+function loadCustomMonsters() {
+  try {
+    const raw = localStorage.getItem(CUSTOM_MONSTERS_KEY);
+    customMonsters = raw ? JSON.parse(raw) : [];
+  } catch {
+    customMonsters = [];
+  }
+}
+
+function saveCustomMonsters() {
+  localStorage.setItem(CUSTOM_MONSTERS_KEY, JSON.stringify(customMonsters));
+}
+
+function getAllMonsters() {
+  return [...customMonsters, ...bestiaryData].sort((a, b) => a.name.localeCompare(b.name));
+}
 let currentMonster = null;
 let currentMonsterLang = 'en';
 
@@ -22,14 +42,24 @@ const TYPE_ICON = {
 async function loadBestiary() {
   if (bestiaryLoaded) return;
   const statusEl = document.getElementById('bestiaryStatus');
-  if (statusEl) statusEl.textContent = '⏳ Caricamento Bestiario ufficiale in corso...';
+  if (statusEl) statusEl.textContent = '⏳ Caricamento catalogo completo Open5e...';
 
   try {
-    const res = await fetch('https://api.open5e.com/v1/monsters/?limit=500&document__slug=wotc-srd');
-    const json = await res.json();
-    bestiaryData = (json.results || []).sort((a, b) => a.name.localeCompare(b.name));
+    let url = 'https://api.open5e.com/v1/monsters/?limit=500';
+    let all = [];
+
+    while (url) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Errore API');
+      const json = await res.json();
+      all = all.concat(json.results || []);
+      if (statusEl) statusEl.textContent = `⏳ Caricati ${all.length} mostri...`;
+      url = json.next;
+    }
+
+    bestiaryData = all.sort((a, b) => a.name.localeCompare(b.name));
     bestiaryLoaded = true;
-    renderBestiaryList();
+    renderBestiaryList(true);
   } catch (err) {
     if (statusEl) statusEl.textContent = '⚠️ Impossibile caricare il Bestiario. Verifica la connessione internet.';
   }
@@ -134,17 +164,20 @@ async function getTranslatedMonster(m) {
 }
 
 // --- LISTA & FILTRI ---
-function renderBestiaryList() {
+function renderBestiaryList(resetLimit = true) {
   const grid = document.getElementById('bestiaryGrid');
   const statusEl = document.getElementById('bestiaryStatus');
   if (!grid) return;
+
+  if (resetLimit) bestiaryLimit = 60;
 
   const q = (document.getElementById('bestSearch')?.value || '').trim().toLowerCase();
   const crFilter = document.getElementById('bestCrFilter')?.value || 'all';
   const typeFilter = document.getElementById('bestTypeFilter')?.value || 'all';
   const traitFilter = document.getElementById('bestTraitFilter')?.value || 'all';
 
-  const filtered = bestiaryData.filter(m => {
+  const allMonsters = getAllMonsters();
+  const filtered = allMonsters.filter(m => {
     if (q && !m.name.toLowerCase().includes(q)) return false;
 
     const cr = Number(m.cr) || 0;
@@ -164,7 +197,7 @@ function renderBestiaryList() {
   });
 
   if (statusEl) {
-    statusEl.textContent = `Mostri trovati: ${filtered.length} / ${bestiaryData.length} (Ordine alfabetico)`;
+    statusEl.textContent = `Mostri trovati: ${filtered.length} / ${allMonsters.length} (Catalogo Open5e)`;
   }
 
   if (!filtered.length) {
@@ -172,7 +205,9 @@ function renderBestiaryList() {
     return;
   }
 
-  grid.innerHTML = filtered.map(m => {
+  const visible = filtered.slice(0, bestiaryLimit);
+
+  grid.innerHTML = visible.map(m => {
     const tKey = (m.type || '').toLowerCase().split(' ')[0];
     const tLabel = TYPE_IT[tKey] || m.type;
     const icon = TYPE_ICON[tKey] || '👾';
@@ -192,14 +227,27 @@ function renderBestiaryList() {
             <span>🛡️ CA ${m.armor_class}</span>
             <span>❤️ ${m.hit_points} PF</span>
             ${m.damage_vulnerabilities ? '<span class="tag-vuln">⚠️ Debolezza</span>' : ''}
+            ${m.isCustom ? '<span class="tag-custom">⭐ Custom</span>' : ''}
           </div>
         </div>
       </div>`;
   }).join('');
 
+  if (filtered.length > bestiaryLimit) {
+    const moreBtn = document.createElement('button');
+    moreBtn.className = 'btn-gold';
+    moreBtn.style.gridColumn = '1 / -1';
+    moreBtn.textContent = `+ Mostra altri (${filtered.length - bestiaryLimit} rimanenti)`;
+    moreBtn.addEventListener('click', () => {
+      bestiaryLimit += 60;
+      renderBestiaryList(false);
+    });
+    grid.appendChild(moreBtn);
+  }
+
   grid.querySelectorAll('.monster-card').forEach(card => {
     card.addEventListener('click', () => {
-      const m = bestiaryData.find(x => x.slug === card.dataset.monsterSlug);
+      const m = getAllMonsters().find(x => x.slug === card.dataset.monsterSlug);
       if (m) openMonsterModal(m);
     });
   });
@@ -231,11 +279,12 @@ function renderMonsterModalContent(m, isIt) {
   ).join('');
 
   bodyEl.innerHTML = `
-    <div class="monster-translate-bar">
-      <button class="btn-translate-monster" id="btnTranslateMonster">
-        ${isIt ? '🇬🇧 Mostra Originale (EN)' : '🇮🇹 Traduci in Italiano'}
-      </button>
-    </div>
+    <div class="monster-translate-bar" style="gap:8px;">
+  ${m.isCustom ? `<button class="btn-del-custom" id="btnDeleteCustomMonster">🗑️ Elimina</button>` : ''}
+  <button class="btn-translate-monster" id="btnTranslateMonster">
+    ${isIt ? '🇬🇧 Mostra Originale (EN)' : '🇮🇹 Traduci in Italiano'}
+  </button>
+</div>
 
     <div class="monster-modal-hero">
       <img src="${imgUrl}" alt="${m.name}" onerror="this.style.display='none'" />
@@ -272,7 +321,7 @@ function renderMonsterModalContent(m, isIt) {
     ${actionsHtml ? `<h4 class="sub-section-title mt-12">⚔️ Azioni</h4>${actionsHtml}` : ''}
   `;
 
-  document.getElementById('btnTranslateMonster')?.addEventListener('click', async e => {
+ document.getElementById('btnTranslateMonster')?.addEventListener('click', async e => {
     if (!currentMonster) return;
     const btn = e.currentTarget;
     if (currentMonsterLang === 'it') {
@@ -290,6 +339,14 @@ function renderMonsterModalContent(m, isIt) {
       btn.disabled = false;
       btn.textContent = '⚠️ Errore traduzione, riprova';
     }
+  });
+
+  document.getElementById('btnDeleteCustomMonster')?.addEventListener('click', () => {
+    if (!confirm(`Eliminare "${m.name}" dal Bestiario?`)) return;
+    customMonsters = customMonsters.filter(x => x.slug !== m.slug);
+    saveCustomMonsters();
+    closeMonsterModal();
+    renderBestiaryList(true);
   });
 }
 
@@ -334,6 +391,62 @@ document.addEventListener('DOMContentLoaded', () => {
   modal?.addEventListener('click', e => {
     if (e.target.id === 'monsterModal') closeMonsterModal();
   });
+
+  // Carica i mostri la prima volta che apri la Tab Bestiario
+  document.querySelector('[data-tab="bestiary"]')?.addEventListener('click', loadBestiary);
+
+  // --- MOSTRI PERSONALIZZATI ---
+  loadCustomMonsters();
+
+  const cmPanel = document.getElementById('customMonsterPanel');
+  document.getElementById('btnToggleCustomMonster')?.addEventListener('click', () => {
+    cmPanel?.classList.toggle('hidden');
+  });
+  document.getElementById('btnCancelCustomMonster')?.addEventListener('click', () => {
+    cmPanel?.classList.add('hidden');
+  });
+
+  document.getElementById('btnSaveCustomMonster')?.addEventListener('click', () => {
+    const name = document.getElementById('cmName').value.trim();
+    if (!name) return;
+
+    const crRaw = document.getElementById('cmCR').value.trim() || '1';
+    const newMonster = {
+      slug: 'custom_' + Date.now(),
+      isCustom: true,
+      name,
+      type: document.getElementById('cmType').value || 'monstrosity',
+      size: document.getElementById('cmSize').value.trim() || 'Media',
+      alignment: 'Personalizzato',
+      challenge_rating: crRaw,
+      cr: parseFloat(crRaw) || 0,
+      armor_class: Number(document.getElementById('cmAC').value) || 12,
+      hit_points: Number(document.getElementById('cmHP').value) || 30,
+      hit_dice: 'Custom',
+      strength: 10, dexterity: 10, constitution: 10,
+      intelligence: 10, wisdom: 10, charisma: 10,
+      damage_vulnerabilities: document.getElementById('cmVuln').value.trim(),
+      damage_resistances: document.getElementById('cmRes').value.trim(),
+      damage_immunities: document.getElementById('cmImm').value.trim(),
+      condition_immunities: '',
+      senses: '-',
+      languages: '-',
+      desc: document.getElementById('cmDesc').value.trim(),
+      special_abilities: [],
+      actions: []
+    };
+
+    customMonsters.push(newMonster);
+    saveCustomMonsters();
+
+    ['cmName', 'cmCR', 'cmAC', 'cmHP', 'cmSize', 'cmVuln', 'cmRes', 'cmImm', 'cmDesc'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    cmPanel?.classList.add('hidden');
+    renderBestiaryList(true);
+  });
+});
 
   // Carica i mostri la prima volta che apri la Tab Bestiario
   document.querySelector('[data-tab="bestiary"]')?.addEventListener('click', loadBestiary);
