@@ -1194,6 +1194,73 @@ input, select, textarea { width: 100%; min-width: 0; }
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
 }
 
+/* === MODALE BESTIARIO CENTRATO & TRADUTTORE === */
+#monsterModal {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 99999 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: rgba(6, 5, 10, 0.84);
+  backdrop-filter: blur(4px);
+}
+#monsterModal.hidden {
+  display: none !important;
+}
+
+.monster-modal-card {
+  width: 100%;
+  max-width: 560px;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card, #17131f);
+  border: 2px solid var(--gold);
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+}
+
+.monster-modal-card .modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(212, 175, 55, 0.08);
+  flex-shrink: 0;
+}
+
+.monster-modal-card .modal-body {
+  padding: 14px 16px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.monster-translate-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+
+.btn-translate-monster {
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--gold);
+  background: var(--gold-soft);
+  color: var(--gold);
+  font-weight: 600;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.btn-translate-monster:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
 /* STILE ESPORTAZIONE PDF / STAMPA */
 @media print {
   body { background: #fff !important; color: #000 !important; }
