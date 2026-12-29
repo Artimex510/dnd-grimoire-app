@@ -1,6 +1,8 @@
-// === BESTIARIO MOSTRI (Open5e API + Immagini D&D 5e API) ===
+// === BESTIARIO MOSTRI (Open5e API + Immagini D&D 5e API + Traduttore IT) ===
 let bestiaryData = [];
 let bestiaryLoaded = false;
+let currentMonster = null;
+let currentMonsterLang = 'en';
 
 const TYPE_IT = {
   aberration: 'Aberrazione', beast: 'Bestia', celestial: 'Celestiale',
@@ -37,6 +39,101 @@ function getMonsterImgUrl(slug) {
   return `https://www.dnd5eapi.co/api/images/monsters/${slug}.png`;
 }
 
+// --- TRADUTTORE GOOGLE INVISIBILE (senza barre o widget) ---
+async function gTranslateSingle(text) {
+  if (!text || !text.trim()) return text;
+  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=it&dt=t&q=${encodeURIComponent(text)}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('Errore traduzione');
+  const data = await res.json();
+  return (data[0] || []).map(seg => seg[0]).join('');
+}
+
+async function translateBatchToIt(strings) {
+  const results = new Array(strings.length).fill('');
+  const nonEmpty = [];
+  strings.forEach((s, i) => {
+    if (s && s.trim()) nonEmpty.push({ i, text: s });
+    else results[i] = s || '';
+  });
+
+  // Raggruppa in blocchi da max ~1200 caratteri per fare pochissime chiamate
+  const batches = [];
+  let current = [];
+  let len = 0;
+  for (const item of nonEmpty) {
+    if (current.length && len + item.text.length > 1200) {
+      batches.push(current);
+      current = [];
+      len = 0;
+    }
+    current.push(item);
+    len += item.text.length + 6;
+  }
+  if (current.length) batches.push(current);
+
+  for (const batch of batches) {
+    if (batch.length === 1) {
+      results[batch[0].i] = await gTranslateSingle(batch[0].text);
+      continue;
+    }
+    const joined = batch.map(b => b.text).join('\n§§§\n');
+    const translated = await gTranslateSingle(joined);
+    const parts = translated.split(/\s*§{2,3}\s*/);
+    if (parts.length === batch.length) {
+      batch.forEach((b, idx) => { results[b.i] = parts[idx].trim(); });
+    } else {
+      // Fallback singolo se il separatore venisse alterato
+      for (const b of batch) {
+        results[b.i] = await gTranslateSingle(b.text);
+      }
+    }
+  }
+  return results;
+}
+
+async function getTranslatedMonster(m) {
+  if (m._itCache) return m._itCache;
+
+  const flat = [
+    m.size || '',
+    m.alignment || '',
+    m.damage_vulnerabilities || '',
+    m.damage_resistances || '',
+    m.damage_immunities || '',
+    m.condition_immunities || '',
+    m.senses || '',
+    m.languages || '',
+    m.desc || ''
+  ];
+
+  const specials = m.special_abilities || [];
+  const actions = m.actions || [];
+  specials.forEach(a => { flat.push(a.name || '', a.desc || ''); });
+  actions.forEach(a => { flat.push(a.name || '', a.desc || ''); });
+
+  const tr = await translateBatchToIt(flat);
+  let k = 0;
+  const translated = {
+    ...m,
+    size: tr[k++],
+    alignment: tr[k++],
+    damage_vulnerabilities: tr[k++],
+    damage_resistances: tr[k++],
+    damage_immunities: tr[k++],
+    condition_immunities: tr[k++],
+    senses: tr[k++],
+    languages: tr[k++],
+    desc: tr[k++],
+    special_abilities: specials.map(() => ({ name: tr[k++], desc: tr[k++] })),
+    actions: actions.map(() => ({ name: tr[k++], desc: tr[k++] }))
+  };
+
+  m._itCache = translated;
+  return translated;
+}
+
+// --- LISTA & FILTRI ---
 function renderBestiaryList() {
   const grid = document.getElementById('bestiaryGrid');
   const statusEl = document.getElementById('bestiaryStatus');
@@ -108,11 +205,11 @@ function renderBestiaryList() {
   });
 }
 
-function openMonsterModal(m) {
-  const modal = document.getElementById('monsterModal');
+// --- MODALE DETTAGLIO MOSTRO ---
+function renderMonsterModalContent(m, isIt) {
   const titleEl = document.getElementById('monsterModalTitle');
   const bodyEl = document.getElementById('monsterModalBody');
-  if (!modal || !bodyEl) return;
+  if (!bodyEl) return;
 
   const tKey = (m.type || '').toLowerCase().split(' ')[0];
   const tLabel = TYPE_IT[tKey] || m.type;
@@ -134,6 +231,12 @@ function openMonsterModal(m) {
   ).join('');
 
   bodyEl.innerHTML = `
+    <div class="monster-translate-bar">
+      <button class="btn-translate-monster" id="btnTranslateMonster">
+        ${isIt ? '🇬🇧 Mostra Originale (EN)' : '🇮🇹 Traduci in Italiano'}
+      </button>
+    </div>
+
     <div class="monster-modal-hero">
       <img src="${imgUrl}" alt="${m.name}" onerror="this.style.display='none'" />
       <div>
@@ -169,21 +272,67 @@ function openMonsterModal(m) {
     ${actionsHtml ? `<h4 class="sub-section-title mt-12">⚔️ Azioni</h4>${actionsHtml}` : ''}
   `;
 
+  document.getElementById('btnTranslateMonster')?.addEventListener('click', async e => {
+    if (!currentMonster) return;
+    const btn = e.currentTarget;
+    if (currentMonsterLang === 'it') {
+      currentMonsterLang = 'en';
+      renderMonsterModalContent(currentMonster, false);
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = '⏳ Traduzione in corso...';
+    try {
+      const translated = await getTranslatedMonster(currentMonster);
+      currentMonsterLang = 'it';
+      renderMonsterModalContent(translated, true);
+    } catch {
+      btn.disabled = false;
+      btn.textContent = '⚠️ Errore traduzione, riprova';
+    }
+  });
+}
+
+function openMonsterModal(m) {
+  const modal = document.getElementById('monsterModal');
+  const bodyEl = document.getElementById('monsterModalBody');
+  if (!modal || !bodyEl) return;
+
+  // Assicura che il modale sia figlio diretto di body (sempre centrato sullo schermo)
+  if (modal.parentElement !== document.body) {
+    document.body.appendChild(modal);
+  }
+
+  currentMonster = m;
+  currentMonsterLang = 'en';
+  renderMonsterModalContent(m, false);
+
   modal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  bodyEl.scrollTop = 0;
+}
+
+function closeMonsterModal() {
+  const modal = document.getElementById('monsterModal');
+  if (modal) modal.classList.add('hidden');
+  document.body.style.overflow = '';
 }
 
 // Inizializza eventi del Bestiario
 document.addEventListener('DOMContentLoaded', () => {
+  const modal = document.getElementById('monsterModal');
+  if (modal && modal.parentElement !== document.body) {
+    document.body.appendChild(modal);
+  }
+
   ['bestSearch', 'bestCrFilter', 'bestTypeFilter', 'bestTraitFilter'].forEach(id => {
     document.getElementById(id)?.addEventListener('input', renderBestiaryList);
     document.getElementById(id)?.addEventListener('change', renderBestiaryList);
   });
 
-  document.getElementById('btnCloseMonsterModal')?.addEventListener('click', () => {
-    document.getElementById('monsterModal').classList.add('hidden');
-  });
-  document.getElementById('monsterModal')?.addEventListener('click', e => {
-    if (e.target.id === 'monsterModal') e.target.classList.add('hidden');
+  document.getElementById('btnCloseMonsterModal')?.addEventListener('click', closeMonsterModal);
+  modal?.addEventListener('click', e => {
+    if (e.target.id === 'monsterModal') closeMonsterModal();
   });
 
   // Carica i mostri la prima volta che apri la Tab Bestiario
