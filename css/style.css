@@ -1179,18 +1179,18 @@ input, select, textarea { width: 100%; min-width: 0; }
 }
 
 /* Tasto Bestiario a tutta larghezza sotto gli altri 4 */
-.bestiary-banner-btn {
-  width: 100%;
-  min-height: 92px;
-  margin-top: 10px;
-  display: flex;
+.nav-btn[data-tab="bestiary"] {
+  display: flex !important;
   align-items: center;
   justify-content: center;
-  border-radius: 12px;
-  border: 2px solid var(--gold);
-  background-image: linear-gradient(rgba(15, 13, 19, 0.15), rgba(15, 13, 19, 0.30)), url('../assets/btn-bestiary.png');
-  background-size: cover;
-  background-position: center 35%;
+  width: 100% !important;
+  min-height: 92px !important;
+  margin: 10px 0 14px 0 !important;
+  border-radius: 12px !important;
+  border: 2px solid var(--gold) !important;
+  background-image: linear-gradient(rgba(15, 13, 19, 0.15), rgba(15, 13, 19, 0.30)), url('../assets/btn-bestiary.png') !important;
+  background-size: cover !important;
+  background-position: center 35% !important;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
 }
 
