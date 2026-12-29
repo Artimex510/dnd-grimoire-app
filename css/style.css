@@ -1030,6 +1030,162 @@ input, select, textarea { width: 100%; min-width: 0; }
   margin-bottom: 4px;
 }
 
+/* === BESTIARIO MOSTRI === */
+.bestiary-filters {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr;
+  gap: 8px;
+}
+
+.bestiary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+}
+
+.monster-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-sub);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.15s;
+}
+.monster-card:hover {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+
+.monster-thumb-wrap {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #120f18;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.monster-thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.monster-thumb-fallback {
+  font-size: 1.6rem;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+.monster-card-info {
+  min-width: 0;
+  flex: 1;
+}
+.monster-card-info strong {
+  display: block;
+  font-family: 'Cinzel', serif;
+  font-size: 0.92rem;
+  color: var(--gold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.monster-card-info small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+.monster-mini-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 0.74rem;
+}
+.tag-vuln {
+  color: #ff8a8a;
+  font-weight: 600;
+}
+
+/* Modale Scheda Mostro */
+.monster-modal-card {
+  max-width: 560px;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+.monster-modal-hero {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.monster-modal-hero img {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 2px solid var(--gold);
+  background: #120f18;
+}
+.monster-kpi-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.monster-stats-bar {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  background: var(--bg-sub);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 4px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+.monster-stats-bar small { display: block; font-size: 0.68rem; color: var(--muted); }
+.monster-stats-bar strong { display: block; font-size: 0.95rem; color: var(--gold); }
+.monster-stats-bar span { font-size: 0.72rem; color: var(--text); }
+
+.monster-defenses {
+  background: var(--bg-sub);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 0.84rem;
+}
+.monster-defenses p { margin: 4px 0; }
+
+.m-action-item {
+  background: var(--bg-sub);
+  border-left: 3px solid var(--gold);
+  padding: 8px 10px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+  font-size: 0.84rem;
+}
+
+@media (max-width: 720px) {
+  .bestiary-filters { grid-template-columns: 1fr; }
+  .monster-modal-hero { flex-direction: column; text-align: center; }
+  .monster-kpi-row { justify-content: center; }
+}
+
+/* Tasto Bestiario a tutta larghezza sotto gli altri 4 */
+.nav-btn[data-tab="bestiary"] {
+  grid-column: 1 / -1;
+  background-image: linear-gradient(rgba(15, 13, 19, 0.55), rgba(15, 13, 19, 0.75)), url('../assets/btn-bestiary.png');
+  background-size: cover;
+  background-position: center;
+}
+
 /* STILE ESPORTAZIONE PDF / STAMPA */
 @media print {
   body { background: #fff !important; color: #000 !important; }
