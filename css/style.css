@@ -1261,6 +1261,41 @@ input, select, textarea { width: 100%; min-width: 0; }
   cursor: wait;
 }
 
+/* === MOSTRO PERSONALIZZATO === */
+.custom-monster-panel {
+  background: var(--bg-sub);
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+.custom-monster-panel.hidden {
+  display: none;
+}
+.cm-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.tag-custom {
+  color: var(--gold);
+  font-weight: 700;
+}
+.btn-del-custom {
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid #ff6b6b;
+  background: rgba(255, 107, 107, 0.12);
+  color: #ff8a8a;
+  font-weight: 600;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+@media (max-width: 720px) {
+  .cm-grid { grid-template-columns: 1fr 1fr; }
+}
+
 /* STILE ESPORTAZIONE PDF / STAMPA */
 @media print {
   body { background: #fff !important; color: #000 !important; }
