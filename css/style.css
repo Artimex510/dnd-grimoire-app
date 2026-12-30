@@ -1359,6 +1359,64 @@ input, select, textarea { width: 100%; min-width: 0; }
   font-size: 0.8rem; display: flex; flex-direction: column; gap: 4px;
 }
 
+/* === BANNER COMPENDIO INCANTESIMI & CODEX === */
+.compendium-banners-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.spells-banner-btn, .codex-banner-btn {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 100% !important;
+  min-height: 76px !important;
+  border-radius: 12px !important;
+  border: 2px solid var(--gold) !important;
+  background-size: cover !important;
+  background-position: center !important;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+  font-size: 0.92rem !important;
+}
+.spells-banner-btn {
+  background-image: linear-gradient(rgba(15, 13, 19, 0.25), rgba(15, 13, 19, 0.45)), url('../assets/btn-spells.png') !important;
+}
+.codex-banner-btn {
+  background-image: linear-gradient(rgba(15, 13, 19, 0.25), rgba(15, 13, 19, 0.45)), url('../assets/btn-codex.png') !important;
+}
+
+#spellCompModal {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 99999 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: rgba(6, 5, 10, 0.84);
+  backdrop-filter: blur(4px);
+}
+#spellCompModal.hidden { display: none !important; }
+
+.spell-comp-card, .codex-card {
+  background: var(--bg-sub, rgba(255,255,255,0.03));
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.spell-comp-card { cursor: pointer; }
+.spell-comp-card:hover { border-color: var(--gold); }
+.spell-comp-top, .codex-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.spell-comp-classes { font-size: 0.76rem; color: var(--gold); margin-top: 4px; }
+.codex-role { font-size: 0.8rem; color: var(--gold); font-weight: 600; }
+
 /* STILE ESPORTAZIONE PDF / STAMPA */
 @media print {
   body { background: #fff !important; color: #000 !important; }
