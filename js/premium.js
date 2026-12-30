@@ -98,7 +98,7 @@
   function renderHeroBar() {
     let bar = document.getElementById('heroRosterBar');
     if (!bar) {
-      const nav = document.querySelector('.tabs-nav');
+      const nav = document.querySelector('.main-nav');
       if (!nav) return;
       bar = document.createElement('div');
       bar.id = 'heroRosterBar';
