@@ -58,7 +58,16 @@ async function loadBestiary() {
       url = json.next;
     }
 
-    bestiaryData = all.sort((a, b) => a.name.localeCompare(b.name));
+    const uniqueMap = new Map();
+    all.forEach(m => {
+      const key = m.name.trim().toLowerCase();
+      const existing = uniqueMap.get(key);
+      // Se non c'è ancora, o se questa è la versione ufficiale SRD, la teniamo
+      if (!existing || m.document__slug === 'wotc-srd') {
+        uniqueMap.set(key, m);
+      }
+    });
+    bestiaryData = Array.from(uniqueMap.values()).sort((a, b) => a.name.localeCompare(b.name));
     bestiaryLoaded = true;
     renderBestiaryList(true);
   } catch (err) {
