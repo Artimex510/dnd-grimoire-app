@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=18" />
+  <link rel="stylesheet" href="css/style.css?v=20" />
 </head>
 <body>
   <div class="app-shell">
@@ -53,6 +53,10 @@
       <button class="nav-btn" data-tab="calculator">🎲 4. Verifica Tiro (Anti-Master)</button>
     </nav>
     <button class="nav-btn" data-tab="bestiary">🐉 Bestiario</button>
+    <div class="compendium-banners-row">
+      <button class="nav-btn spells-banner-btn" data-tab="spells-compendium">✨ Incantesimi</button>
+      <button class="nav-btn codex-banner-btn" data-tab="codex">📖 Razze & Classi</button>
+    </div>
 
     <!-- ==================== TAB 1: CREAZIONE PERSONAGGIO ==================== -->
     <main class="content">
@@ -687,6 +691,60 @@
         </div>
       </section>
 
+      <!-- TAB 6: COMPENDIO INCANTESIMI -->
+      <section id="tab-spells-compendium" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>✨ Compendio Incantesimi</h3>
+              <span id="spellsCompStatus" class="muted" style="font-size:0.8rem;">Apri la scheda per caricare...</span>
+            </div>
+          </div>
+          <div class="bestiary-filters">
+            <input type="text" id="spellCompSearch" placeholder="🔍 Cerca incantesimo (es. Fireball, Cure, Shield)..." />
+            <select id="spellCompClass">
+              <option value="all">Tutte le Classi</option>
+              <option value="wizard">📖 Mago (Wizard)</option>
+              <option value="cleric">✨ Chierico (Cleric)</option>
+              <option value="druid">🐺 Druido (Druid)</option>
+              <option value="bard">🎵 Bardo (Bard)</option>
+              <option value="sorcerer">🔮 Stregone (Sorcerer)</option>
+              <option value="warlock">👁️ Warlock</option>
+              <option value="paladin">🛡️ Paladino (Paladin)</option>
+              <option value="ranger">🏹 Ranger</option>
+            </select>
+            <select id="spellCompLevel">
+              <option value="all">Tutti i Livelli</option>
+              <option value="0">Trucchetti (Liv. 0)</option>
+              <option value="1">1° Livello</option>
+              <option value="2">2° Livello</option>
+              <option value="3">3° Livello</option>
+              <option value="4">4° Livello</option>
+              <option value="5">5° Livello</option>
+              <option value="6">6° Livello</option>
+              <option value="7">7° Livello</option>
+              <option value="8">8° Livello</option>
+              <option value="9">9° Livello</option>
+            </select>
+          </div>
+          <div id="spellsCompGrid" class="bestiary-grid mt-12"></div>
+        </div>
+      </section>
+
+      <!-- TAB 7: GUIDA RAZZE & CLASSI -->
+      <section id="tab-codex" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h3>📖 Guida Razze & Classi</h3>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-mini active-tab-btn" id="btnCodexClasses">⚔️ Classi</button>
+              <button class="btn-mini" id="btnCodexRaces">🧝 Razze</button>
+            </div>
+          </div>
+          <div id="codexGrid" class="bestiary-grid mt-12"></div>
+        </div>
+      </section>
+
    <!-- MODALE DETTAGLIO MOSTRO -->
    <div id="monsterModal" class="modal-overlay hidden">
      <div class="modal-card monster-modal-card">
@@ -716,6 +774,7 @@
   <script src="js/app.js"></script>
   <script src="js/bestiary.js?v=2"></script>
   <script src="js/premium.js?v=1"></script>
+  <script src="js/compendium.js?v=1"></script>
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js');
