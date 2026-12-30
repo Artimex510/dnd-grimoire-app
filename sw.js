@@ -3,10 +3,12 @@ const CORE_ASSETS = [
   './',
   './index.html',
   './css/style.css',
-  './js/data.js',
+  './js/rulesData.js',
+  './js/catalogData.js',
   './js/app.js',
   './js/bestiary.js',
-  './js/premium.js'
+  './js/premium.js',
+  './js/compendium.js'
 ];
 
 self.addEventListener('install', event => {
