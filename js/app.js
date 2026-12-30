@@ -84,7 +84,9 @@ function getFinalStats() {
 }
 
 function getPointsSpent() {
-  const costs = getEdition().pointBuyCost;
+  const costs = state.edition === '3.5e'
+    ? { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 6, 15: 8, 16: 10, 17: 13, 18: 16 }
+    : getEdition().pointBuyCost;
   return STATS.reduce((sum, s) => sum + (costs[state.baseStats[s.key]] ?? 0), 0);
 }
 
@@ -259,7 +261,8 @@ function renderStatsEditor() {
       const k = btn.dataset.stat;
       const d = Number(btn.dataset.delta);
       const next = state.baseStats[k] + d;
-      if (next < 8 || next > 15) return;
+      const maxBase = state.edition === '3.5e' ? 18 : 15;
+      if (next < 8 || next > maxBase) return;
       state.baseStats[k] = next;
       state.presetId = 'custom';
       saveAndRender();
